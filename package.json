@@ -1,0 +1,20 @@
+{
+  "name": "kashcab-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build:mobile": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});['index.html','manifest.json','sw.js','icon.svg'].forEach(f=>fs.copyFileSync(f,'www/'+f));\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "appId": "com.kashcab.ride",
+  "appName": "KashCab Ride",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https",
+    "cleartext": true
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
