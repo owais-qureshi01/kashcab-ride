@@ -10,8 +10,8 @@
 <meta property="og:title" content="KashCab Ride – Your Kashmir. Your Ride. Your Price.">
 <meta property="og:description" content="Book cabs and mountain tours across Srinagar, Gulmarg, Pahalgam, and Sonamarg with upfront fares and 4-digit ride OTP safety.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://kashcabride.kcr.com/">
-<link rel="canonical" href="https://kashcabride.kcr.com/">
+<meta property="og:url" content="https://kashcab-ride.onrender.com/">
+<link rel="canonical" href="https://kashcab-ride.onrender.com/">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.json">
@@ -529,7 +529,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 (function(){
 var configuredApi = (window.KASHCAB_API_URL || localStorage.getItem("kashcab_api_url") || "").trim();
 var isCapacitorNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-var API_URL = configuredApi || ((!isCapacitorNative && (location.protocol === "http:" || location.protocol === "https:")) ? location.origin : "https://kashcabride.kcr.com");
+var API_URL = configuredApi || ((!isCapacitorNative && (location.protocol === "http:" || location.protocol === "https:")) ? location.origin : "https://kashcab-ride.onrender.com");
 
 var PLACES={"Lal Chowk":[34.0716,74.8094],"Srinagar Airport":[33.9871,74.7742],"Dal Gate":[34.0900,74.8260],"University of Kashmir":[34.1288,74.8383],"Gulmarg":[34.0484,74.3805],"Pahalgam":[34.0161,75.3150],"Sonamarg":[34.3030,75.2930]};
 // Approximate demo coordinates. Ride mode lists only Srinagar and Budgam district places.

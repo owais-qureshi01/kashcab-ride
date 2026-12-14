@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kashcabride.kcr.com/sitemap.xml
+Sitemap: https://kashcab-ride.onrender.com/sitemap.xml
