@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "build:mobile": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});['index.html','manifest.json','sw.js','icon.svg'].forEach(f=>fs.copyFileSync(f,'www/'+f));\""
+    "build:mobile": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});['index.html','manifest.json','sw.js','icon.svg','icon-192.png','icon-512.png'].forEach(f=>fs.copyFileSync(f,'www/'+f));\""
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

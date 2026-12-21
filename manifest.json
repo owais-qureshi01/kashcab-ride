@@ -1,18 +1,38 @@
 {
+  "id": "/",
   "name": "KashCab Ride - Kashmir Ride Hailing",
   "short_name": "KashCab",
   "description": "Book rides and tourist packages across Srinagar, Gulmarg, Pahalgam and Sonamarg",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#1f4d3a",
   "theme_color": "#1f4d3a",
   "orientation": "portrait",
   "icons": [
     {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/icon.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
