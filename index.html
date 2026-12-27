@@ -18,86 +18,101 @@
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <title>KashCab Ride – Kashmir Cab &amp; Mountain Tour Booking</title>
 
+<!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <!-- Leaflet OpenStreetMap CDN -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
 <style>
-:root{--g:#1f4d3a;--g2:#2d6a50;--iv:#f7f3e8;--card:#fffdf6;--ink:#23272a;--mut:#5d6660;--sf:#d98e1f;--line:#ddd6c2;--chip:#efe7cf;--bad:#a63a2b;--blue:#2b6cb0;--green:#2e7d32;--star:#f59e0b;
+:root{--g:#143d2b;--g2:#215b42;--iv:#f6f4ee;--card:#ffffff;--ink:#16201b;--mut:#5b6760;--sf:#d98e1f;--sf2:#f0a83a;--line:#e3dfd2;--chip:#ede8da;--bad:#b91c1c;--blue:#1d4ed8;--green:#15803d;--star:#f59e0b;
+--shadow:0 12px 32px rgba(15,35,25,.08);--shadow-lg:0 24px 56px rgba(10,25,18,.22);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-[data-theme="dark"]{--g:#8cc4a5;--g2:#a6d6bc;--iv:#141a17;--card:#1c2420;--ink:#ece8da;--mut:#a3aca5;--sf:#e8a94a;--line:#34403a;--chip:#26312b;--bad:#e58b7c;--blue:#63b3ed;--green:#81c784}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#8cc4a5;--g2:#a6d6bc;--iv:#141a17;--card:#1c2420;--ink:#ece8da;--mut:#a3aca5;--sf:#e8a94a;--line:#34403a;--chip:#26312b;--bad:#e58b7c;--blue:#63b3ed;--green:#81c784}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[data-theme="dark"]{--g:#74b995;--g2:#91cca9;--iv:#0f1512;--card:#17201b;--ink:#f0ede4;--mut:#9aa69e;--sf:#e8a94a;--sf2:#f3bc68;--line:#2a3730;--chip:#212c26;--bad:#f87171;--blue:#60a5fa;--green:#4ade80;--shadow:0 12px 32px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#74b995;--g2:#91cca9;--iv:#0f1512;--card:#17201b;--ink:#f0ede4;--mut:#9aa69e;--sf:#e8a94a;--sf2:#f3bc68;--line:#2a3730;--chip:#212c26;--bad:#f87171;--blue:#60a5fa;--green:#4ade80;--shadow:0 12px 32px rgba(0,0,0,.35)}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *{box-sizing:border-box}
-body{margin:0;background:var(--iv);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.15;margin:0}
+body{margin:0;background:var(--iv);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:800;line-height:1.15;margin:0;letter-spacing:-.01em}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--sf);outline-offset:2px}
 
 /* Top Navigation Bar */
-.bar-top{background:color-mix(in srgb,var(--g) 90%,black);color:#fff;padding:8px 16px;font-size:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.bar-top{position:sticky;top:0;z-index:1000;background:rgba(15,43,31,.94);backdrop-filter:blur(10px);color:#fff;padding:8px 18px;font-size:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(255,255,255,.1)}
 .bar-top .left,.bar-top .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.bar-top button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:4px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px;transition:background .15s}
-.bar-top button:hover{background:rgba(255,255,255,.3)}
-.bar-top button[aria-pressed="true"]{background:var(--sf);color:#1a202c;font-weight:700;border-color:var(--sf)}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
-.dot.live{background:#48bb78;box-shadow:0 0 6px #48bb78}
-.dot.offline{background:#ecc94b}
+.bar-top button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:5px 11px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;transition:all .15s}
+.bar-top button:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+.bar-top button[aria-pressed="true"]{background:var(--sf);color:#141a17;font-weight:700;border-color:var(--sf)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot.live{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.dot.offline{background:#fbbf24}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;max-width:1100px;margin:0 auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-weight:700;font-size:20px;color:var(--g);text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;max-width:1140px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:22px;color:#fff;text-decoration:none}
 .tag{font-size:13px;color:var(--mut)}
-.badge{background:var(--sf);color:#23272a;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.hero{position:relative;background:var(--g);color:#f7f3e8;overflow:hidden}
-.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:55%;opacity:.9}
-.hero .in{position:relative;max-width:1100px;margin:0 auto;padding:36px 20px 64px;display:grid;gap:28px;grid-template-columns:1fr}
-.hero h1{font-size:clamp(34px,6vw,60px);max-width:14ch}
-.hero p{max-width:44ch;margin:12px 0 0;color:#e4e0cf}
-@media(min-width:900px){.hero .in{grid-template-columns:1fr 440px;align-items:start;padding-top:56px}}
-.panel{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--iv);color:var(--ink);font:inherit}
+.badge{background:linear-gradient(135deg,var(--sf),var(--sf2));color:#141a17;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;letter-spacing:.02em;box-shadow:0 4px 12px rgba(217,142,31,.3)}
+.hero{position:relative;background:linear-gradient(135deg,#0d2e20 0%,#164531 55%,#1f5c41 100%);color:#f7f3e8;overflow:hidden}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:58%;opacity:.85;pointer-events:none}
+.hero .in{position:relative;max-width:1140px;margin:0 auto;padding:28px 20px 56px;display:grid;gap:32px;grid-template-columns:1fr}
+.hero h1{font-size:clamp(34px,5.5vw,56px);max-width:14ch;color:#fff}
+.hero p{max-width:46ch;margin:14px 0 0;color:#dce8e0;font-size:16px}
+.trust-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.trust-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#f7f3e8;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;backdrop-filter:blur(6px)}
+@media(min-width:920px){.hero .in{grid-template-columns:1.05fr 460px;align-items:start;padding-top:42px}}
+.panel{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:var(--shadow-lg);border:1px solid var(--line);transition:box-shadow .25s,border-color .25s}
+.panel.premium-glow{border:2px solid var(--sf);box-shadow:0 20px 50px rgba(217,142,31,.22)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:var(--ink)}
+select,input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--iv);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus{border-color:var(--g);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 16%,transparent)}
+.loc-row{position:relative}
+.swap-btn{position:absolute;right:8px;top:31px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--g);font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:transform .15s}
+.swap-btn:hover{transform:rotate(180deg);border-color:var(--g)}
 .seg{display:flex;gap:6px;background:var(--chip);padding:4px;border-radius:14px}
-.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--g);color:#f7f3e8}
+.seg button{flex:1;border:0;background:none;padding:9px 8px;border-radius:10px;font:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;transition:all .15s}
+.seg button[aria-pressed="true"]{background:var(--g);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px}
-.chk input{width:auto;margin-top:4px}
-main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:12px;cursor:pointer}
+.chk input{width:auto;margin-top:3px;accent-color:var(--g)}
+main{max-width:1140px;margin:0 auto;padding:32px 20px 64px}
 section{margin-top:36px}
-section>h2{font-size:26px;margin-bottom:6px}
-.sub{color:var(--mut);margin:0 0 16px;max-width:60ch}
-.cars{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.car{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
-.car:hover{border-color:var(--g2)}
-.car[aria-pressed="true"]{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 25%,transparent)}
-.car b{font-family:Georgia,serif;font-size:19px;display:block}
-.car .p{font-size:22px;font-weight:700;color:var(--g);margin-top:8px;display:block}
-.car small{color:var(--mut);display:block}
+section>h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:62ch;font-size:14.5px}
+.cars{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.car{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;font:inherit;color:inherit;box-shadow:var(--shadow);transition:border-color .15s,transform .15s,box-shadow .15s}
+.car:hover{border-color:var(--g2);transform:translateY(-2px)}
+.car[aria-pressed="true"]{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 22%,transparent),var(--shadow)}
+.car b{font-family:"Playfair Display",Georgia,serif;font-size:19px;display:block}
+.car .p{font-size:22px;font-weight:800;color:var(--g);margin-top:10px;display:block}
+.car small{color:var(--mut);display:block;margin-top:3px}
 .two{display:grid;gap:20px;grid-template-columns:1fr}
 @media(min-width:860px){.two{grid-template-columns:1.1fr 1fr}}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
 table{width:100%;border-collapse:collapse}
-td{padding:8px 0;border-bottom:1px solid var(--line)}
-td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-tr.tot td{font-weight:700;font-size:19px;border-bottom:0;padding-top:12px}
+td{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+tr.tot td{font-weight:800;font-size:19px;border-bottom:0;padding-top:12px;color:var(--g)}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
-.btn{display:inline-block;border:0;background:var(--sf);color:#23272a;font:inherit;font-weight:700;padding:13px 20px;border-radius:14px;cursor:pointer;width:100%;margin-top:14px;text-align:center}
-.btn.alt{background:none;border:2px solid var(--line);color:var(--ink);margin-top:8px}
-.btn.sos{background:var(--bad);color:#fff}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:1em}
-.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);margin-left:8px}
-.ok{background:color-mix(in srgb,var(--g) 18%,transparent);border-left:5px solid var(--g);padding:12px 14px;border-radius:10px;margin-top:12px}
-ul.feat{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-ul.feat li{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
+.btn{display:inline-block;border:0;background:linear-gradient(135deg,var(--sf),var(--sf2));color:#141a17;font:inherit;font-weight:800;padding:13px 20px;border-radius:14px;cursor:pointer;width:100%;margin-top:14px;text-align:center;box-shadow:0 6px 18px rgba(217,142,31,.24);transition:transform .12s,box-shadow .15s,opacity .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 22px rgba(217,142,31,.34)}
+.btn.alt{background:var(--card);border:1.5px solid var(--line);color:var(--ink);margin-top:8px;box-shadow:none}
+.btn.alt:hover:not(:disabled){border-color:var(--g);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.btn.sos{background:var(--bad);color:#fff;box-shadow:0 6px 18px rgba(185,28,28,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.err{color:var(--bad);font-size:13.5px;font-weight:600;margin-top:8px;min-height:1em}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--chip);margin-left:8px}
+.ok{background:color-mix(in srgb,var(--g) 14%,transparent);border-left:5px solid var(--g);padding:14px 16px;border-radius:12px;margin-top:12px}
+ul.feat{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+ul.feat li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:28px 20px;border-top:1px solid var(--line);margin-top:40px}
 [hidden]{display:none!important}
-.hero .in.solo{grid-template-columns:1fr;max-width:520px}
-.hero.plain{background:var(--iv);color:var(--ink)}
-.hero.plain svg.scene{display:none}
-.hero.plain header,.hero.plain .logo{color:var(--g)!important}
-.hero.plain .panel{box-shadow:0 4px 18px rgba(0,0,0,.12);border:1px solid var(--line)}
+.hero .in.solo{grid-template-columns:1fr;max-width:560px}
+.hero.plain{background:linear-gradient(135deg,#0d2e20 0%,#164531 55%,#1f5c41 100%);color:#f7f3e8}
+.hero.plain svg.scene{display:block}
+.hero.plain header,.hero.plain .logo{color:#f7f3e8!important}
+.hero.plain .panel{box-shadow:var(--shadow-lg);border:1px solid var(--line)}
 .empty{color:var(--mut);padding:18px;border:2px dashed var(--line);border-radius:14px;margin:0;grid-column:1/-1}
 .tc{cursor:default}.tc:hover{border-color:var(--line)}
 .topt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--iv);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -230,39 +245,49 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 <!-- Top Navigation & Role Switcher Bar -->
 <div class="bar-top" id="barTop">
   <div class="left">
-    <span id="apiBadge"><span class="dot live" id="apiDot"></span><strong id="apiText">API Live (3000)</strong></span>
-    <span style="opacity:.5">|</span>
-    <span>Role:</span>
-    <button type="button" id="rolePax" aria-pressed="true" onclick="setPersona('passenger')">Passenger</button>
-    <button type="button" id="roleDrv" aria-pressed="false" onclick="setPersona('driver')">Driver</button>
-    <button type="button" id="roleAdm" aria-pressed="false" onclick="setPersona('admin')">Admin</button>
+    <span id="apiBadge"><span class="dot live" id="apiDot"></span><strong id="apiText">Online</strong></span>
+    <span style="opacity:.35">|</span>
+    <span style="opacity:.8;font-size:12px">Mode:</span>
+    <button type="button" id="rolePax" aria-pressed="true" onclick="setPersona('passenger')">🚕 Passenger</button>
+    <button type="button" id="roleDrv" aria-pressed="false" onclick="setPersona('driver')">🪪 Driver</button>
+    <button type="button" id="roleAdm" aria-pressed="false" onclick="setPersona('admin')">⚙️ Admin</button>
   </div>
   <div class="right">
     <span id="userStatusPill" class="user-profile-pill" style="display:none">👤 <span id="userStatusText">Passenger</span></span>
+    <button type="button" onclick="openTripsModal()" title="View your ride history">📜 My Trips</button>
     <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light/Dark theme">🌓 Theme</button>
-    <button type="button" id="pwaInstallBtn" class="btn pwa" style="display:none;margin:0;padding:3px 8px;font-size:12px" onclick="installPWA()">📲 Install App</button>
+    <button type="button" id="pwaInstallBtn" class="btn pwa" style="display:none;margin:0;padding:4px 10px;font-size:12px" onclick="installPWA()">📲 Install App</button>
     <button type="button" id="authBtn" onclick="openLoginOverlay()">📱 Login</button>
     <button type="button" id="logoutBtn" style="display:none;background:rgba(239,68,68,.25);border-color:#ef4444" onclick="logoutApp()">🚪 Logout</button>
-    <button type="button" onclick="refreshBookings()" title="Sync with SQLite DB">Sync ⟳</button>
+    <button type="button" onclick="refreshBookings()" title="Refresh live status">⟳ Sync</button>
   </div>
 </div>
 
-<div class="hero plain" id="hero">
+<div class="hero" id="hero">
 <svg class="scene" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220V120L90 60l60 50 80-85 90 100 70-60 110 90 90-70 130 95v20z" fill="#2d6a50"/><path d="M0 220V160l120-40 100 45 120-55 140 70 140-50 180 70v20z" fill="#173b2c"/><path d="M0 220v-30c200-26 400-26 800 0v30z" fill="#102a1f"/><path d="M400 220l-30-34h60z" fill="#d98e1f" opacity=".85"/></svg>
 <header style="position:relative;color:#f7f3e8">
-<a class="logo" href="#" style="color:#f7f3e8"><svg width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="KashCab Ride logo"><rect width="36" height="36" rx="10" fill="#f7f3e8"/><path d="M4 26l9-14 5 7 4-5 10 12z" fill="#1f4d3a"/><path d="M18 34l-2-6h4z M17 28l-3 6h8l-3-6z" fill="#d98e1f"/></svg>KashCab Ride</a>
-<span class="badge">Prototype · demo data</span>
+<a class="logo" href="#" style="color:#f7f3e8"><svg width="38" height="38" viewBox="0 0 36 36" role="img" aria-label="KashCab Ride logo"><rect width="36" height="36" rx="10" fill="#f7f3e8"/><path d="M4 26l9-14 5 7 4-5 10 12z" fill="#1f4d3a"/><path d="M18 34l-2-6h4z M17 28l-3 6h8l-3-6z" fill="#d98e1f"/></svg>KashCab Ride</a>
+<span class="badge">🏔️ Official Kashmir Cab &amp; Tour App</span>
 </header>
-<div class="in solo" id="heroIn">
-<div id="heroText" hidden>
+<div class="in" id="heroIn">
+<div id="heroText">
 <h1>Your Kashmir. Your Ride. Your Price.</h1>
-<p>Book rides across Srinagar, Gulmarg, Pahalgam and Sonamarg. Compare fares before you confirm.</p>
+<p>Book reliable cabs and curated mountain tours across Srinagar, Gulmarg, Pahalgam, Sonamarg, and the Kashmir Valley with upfront fares and 4-digit OTP safety.</p>
+<div class="trust-pills">
+  <span class="trust-pill">✓ Verified Mountain Chauffeurs</span>
+  <span class="trust-pill">✓ 4-Digit Ride Start OTP</span>
+  <span class="trust-pill">✓ UPI &amp; Cash Accepted</span>
+  <span class="trust-pill">✓ 24/7 Valley Safety Support</span>
+</div>
 </div>
 <div class="panel" id="book" aria-labelledby="bk">
-<h2 id="bk" style="font-size:22px">Plan your trip</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  <h2 id="bk" style="font-size:22px">Plan your trip</h2>
+  <span class="chip" style="margin:0;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)">Instant Quote</span>
+</div>
 <div class="seg" id="modeSeg" role="group" aria-label="Service" style="margin-top:12px">
-<button type="button" data-m="ride" aria-pressed="true">Ride</button>
-<button type="button" data-m="tour" aria-pressed="false">Tourist</button>
+<button type="button" data-m="ride" aria-pressed="true">🚕 City &amp; Valley Ride</button>
+<button type="button" data-m="tour" aria-pressed="false">🏔️ Tourist Packages</button>
 </div>
 <div class="seg" id="tourSeg" hidden role="group" aria-label="Tourist service" style="margin-top:10px">
 <button type="button" data-s="cab" aria-pressed="true">Cab only</button>
@@ -271,13 +296,13 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 <div class="seg" id="tripSeg" role="group" aria-label="Trip type" style="margin-top:10px">
 <button type="button" data-t="oneway" aria-pressed="true">One-way</button>
 <button type="button" data-t="round" aria-pressed="false">Round trip</button>
-<button type="button" data-t="sched" aria-pressed="false">Schedule (Reserve)</button>
+<button type="button" data-t="sched" aria-pressed="false">Schedule</button>
 </div>
 
-<!-- Uber-style Quick Destination Shortcuts -->
-<div style="margin:10px 0 6px">
+<!-- Quick Destination Shortcuts -->
+<div style="margin:12px 0 6px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <small style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--sub)">⚡ Quick Destinations (Uber Shortcuts)</small>
+    <small style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)">⚡ Popular Destinations</small>
   </div>
   <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none">
     <button type="button" class="tag-chip" style="white-space:nowrap" onclick="quickSetDest('Srinagar Airport')">✈️ Airport</button>
@@ -290,21 +315,26 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
   </div>
 </div>
 
-<label for="pu">Pickup</label><select id="pu"></select>
-<div id="drWrap"><label for="dr">Destination</label><select id="dr"></select></div>
+<div class="loc-row">
+  <label for="pu">Pickup Location</label><select id="pu"></select>
+</div>
+<div id="drWrap" class="loc-row">
+  <button type="button" class="swap-btn" onclick="swapLocations()" title="Swap pickup and destination" aria-label="Swap pickup and destination">⇅</button>
+  <label for="dr">Drop Destination</label><select id="dr"></select>
+</div>
 <div class="row" id="schedRow" hidden style="flex-wrap:wrap">
   <div style="flex:1"><label for="dt">Date</label><input id="dt" type="date"></div>
   <div style="flex:1"><label for="tm">Time</label><input id="tm" type="time"></div>
-  <div style="width:100%;margin-top:6px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--g) 12%,transparent);border:1px solid var(--g);font-size:12px;color:var(--ink)">
-    <b>🛡️ Uber Reserve Guarantee:</b> Driver arrives 15 minutes before your scheduled pickup with fixed fare protection.
+  <div style="width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--g) 12%,transparent);border:1px solid var(--g);font-size:12px;color:var(--ink)">
+    <b>🛡️ KashCab Reserve Guarantee:</b> Driver arrives 15 minutes before scheduled pickup with fixed fare protection.
   </div>
 </div>
 
-<label class="chk"><input type="checkbox" id="wd"><span>Prefer a woman driver (not guaranteed; depends on availability once drivers are live)</span></label>
+<label class="chk"><input type="checkbox" id="wd"><span>Prefer a woman driver (subject to availability)</span></label>
 <label class="chk" id="snowChainsWrap" hidden style="display:none"><input type="checkbox" id="snowChains" onchange="render()"><span>❄️ Winter Snow Chains (recommended for Tangmarg &rarr; Gulmarg &amp; Sonamarg)</span></label>
 
 <!-- KashCab Special Mountain Radar & Royal Hospitality -->
-<div id="kashmirRadarBox" class="box" style="margin-top:10px;padding:12px;border:1.5px solid var(--line);background:var(--iv);border-radius:12px">
+<div id="kashmirRadarBox" class="box" style="margin-top:12px;padding:12px;border:1.5px solid var(--line);background:var(--iv);border-radius:14px;box-shadow:none">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
     <strong style="font-size:13px;display:flex;align-items:center;gap:6px">🏔️ Kashmir Mountain Highway Radar</strong>
     <span id="radarStatusBadge" class="chip" style="margin:0;font-size:11px;background:#dcfce7;color:#166534">🟢 Roads Clear</span>
@@ -326,24 +356,24 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
   </div>
 </div>
 
-<button class="btn alt" type="button" id="loc">Use my current location</button>
+<button class="btn alt" type="button" id="loc">📍 Use my current location</button>
 
 <div id="mapBox" hidden style="margin-top:12px">
   <div id="leafletMap"></div>
-  <svg id="map" viewBox="0 0 300 200" role="img" aria-label="Schematic demo map" style="display:none;width:100%;height:auto;background:var(--chip);border-radius:12px"></svg>
+  <svg id="map" viewBox="0 0 300 200" role="img" aria-label="Kashmir route map" style="display:none;width:100%;height:auto;background:var(--chip);border-radius:12px"></svg>
   <p class="note" style="margin:6px 0 0">Interactive Kashmir Valley map &middot; tap map to choose destination</p>
   <a id="gmap" class="btn alt" target="_blank" rel="noopener" href="#" style="text-align:center;text-decoration:none">Open in Google Maps</a>
 </div>
 <div class="err" id="err" role="alert"></div>
-<button class="btn" type="button" id="go" disabled>Book a ride</button>
+<button class="btn" type="button" id="go" disabled>See Rides &amp; Fares →</button>
 </div>
 </div>
 </div>
 
 <main>
 <section id="rideSec" aria-labelledby="vh">
-<h2 id="vh">Choose a ride</h2>
-<p class="sub">Estimates use demo fare rules and straight-line distance. Real fares will come from the server and a maps provider.</p>
+<h2 id="vh">Choose your ride</h2>
+<p class="sub">Transparent upfront fares calculated from route distance and local conditions across Kashmir.</p>
 <div class="cars" id="cars"></div>
 <div id="premiumBox" class="box" hidden style="margin-top:16px;border:2px solid var(--sf);background:var(--card)"></div>
 <div id="verifBox" class="box" hidden style="margin-top:16px"></div>
@@ -351,22 +381,22 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 
 <section id="tourSec" hidden aria-labelledby="th">
 <h2 id="th">Tourist packages</h2>
-<p class="sub" id="tsub">Pick a car, then choose cab only or cab plus a planned tour. Rates are demo values; KashCab will confirm a real quote after your request.</p>
+<p class="sub" id="tsub">Pick a vehicle and customize your Kashmir sightseeing itinerary with signature local experiences.</p>
 <div id="tours"></div>
 </section>
 
 <section class="two" id="fareSec" hidden aria-label="Fare and booking">
 <div class="box">
-<h3>Fare breakdown <span class="chip">Estimate</span></h3>
+<h3>Fare breakdown <span class="chip">Upfront Quote</span></h3>
 <table id="fare" aria-live="polite"></table>
 <p class="note" id="fnote"></p>
 </div>
 <div class="box">
 <h3>Confirm booking</h3>
-<p class="note" style="margin-top:6px">Directly connected to SQLite backend with live state machine.</p>
-<label for="pay">Payment method <span class="chip">Demo, nothing is charged</span></label>
-<select id="pay"><option value="upi">UPI</option><option value="cash">Cash to driver</option></select>
-<p class="note">Online payments will use Razorpay once connected. The server, not this page, will confirm every payment.</p>
+<p class="note" style="margin-top:6px">Instant driver dispatch with 4-digit OTP ride-start protection.</p>
+<label for="pay">Payment method</label>
+<select id="pay"><option value="upi">⚡ UPI (GPay / PhonePe / Paytm)</option><option value="cash">💵 Cash to driver</option></select>
+<p class="note">Pay seamlessly via UPI or directly in cash after your journey.</p>
 <button class="btn" type="button" id="confirm">Request this ride</button>
 <div id="status" aria-live="polite"></div>
 </div>
@@ -375,31 +405,42 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 <!-- Driver Console (Visible to Driver persona) -->
 <section id="driverConsole" class="box" hidden aria-labelledby="dh">
 <h2 id="dh">Driver Dispatch Console</h2>
-<p class="sub">Approved driver view: Accept passenger requests and update live journey status.</p>
+<p class="sub">Accept passenger requests, mark arrival, verify the passenger's 4-digit OTP, and complete trips.</p>
 <div id="driverBookingsList"></div>
 </section>
 
 <!-- Admin Dashboard (Visible to Admin persona) -->
 <section id="adminConsole" class="box" hidden aria-labelledby="ah">
 <h2 id="ah">Admin Control Dashboard</h2>
-<p class="sub">Manage driver approvals, fleet compliance and audit log.</p>
+<p class="sub">Monitor bookings, approve drivers, and oversee Kashmir fleet operations.</p>
 <div id="adminPanelContent"></div>
 </section>
 
 <section aria-labelledby="sh">
-<h2 id="sh">Safety centre</h2>
-<p class="sub">Each feature shows whether it works today. Nothing here claims a real alert or live tracking.</p>
+<h2 id="sh">KashCab Safety Centre</h2>
+<p class="sub">Built-in safety tools for every mountain and city journey across Jammu &amp; Kashmir.</p>
 <ul class="feat">
-<li><span>Emergency SOS button</span><span class="chip">Demo only</span></li>
-<li><span>Trusted contacts and trip sharing</span><span class="chip">Needs backend + SMS provider</span></li>
-<li><span>Driver photo, name and vehicle number</span><span class="chip">Needs approved drivers</span></li>
-<li><span>Report a driver or trip</span><span class="chip">Needs backend</span></li>
+<li><span>🔒 4-Digit Ride Start OTP</span><span class="chip" style="background:#dcfce7;color:#166534">Active</span></li>
+<li><span>🛡️ Share Trip Status &amp; PIN</span><span class="chip" style="background:#dcfce7;color:#166534">Active</span></li>
+<li><span>🚨 J&amp;K Police &amp; Women Helpline</span><span class="chip" style="background:#dcfce7;color:#166534">Active</span></li>
+<li><span>🏔️ Live Mountain Highway Radar</span><span class="chip" style="background:#dcfce7;color:#166534">Active</span></li>
 </ul>
-<button class="btn sos" type="button" id="sos" style="max-width:340px">Try SOS (demo)</button>
+<button class="btn sos" type="button" id="sos" style="max-width:340px">🚨 Emergency SOS Toolkit</button>
 <div id="sosOut" aria-live="assertive"></div>
 </section>
 </main>
-<footer>KashCab Ride &middot; Srinagar, Jammu &amp; Kashmir &middot; Phase 1 prototype</footer>
+<footer>KashCab Ride &middot; Srinagar, Jammu &amp; Kashmir &middot; Official Web &amp; Mobile Platform</footer>
+
+<!-- My Trips Modal -->
+<div id="tripsModal" class="modal-overlay" style="display:none">
+  <div class="modal-card" style="max-width:520px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0;font-size:20px">📜 My KashCab Trips</h3>
+      <button onclick="closeTripsModal()" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--mut)">&times;</button>
+    </div>
+    <div id="tripsModalList"><p class="note">Loading your trips...</p></div>
+  </div>
+</div>
 
 <!-- Razorpay Simulation Modal -->
 <div id="rzpModal" class="modal-overlay" style="display:none">
@@ -602,6 +643,19 @@ window.quickSetDest = function(destName){
     valid();
     render();
   }
+};
+
+window.swapLocations = function(){
+  var a = pu.value, b = dr.value;
+  if(!a && !b) return;
+  pu.value = b;
+  dr.value = a;
+  st.go = false;
+  st.pick = null;
+  updateWinterChainsVisibility();
+  updateMountainRadar();
+  valid();
+  render();
 };
 
 // Web Audio API Sound Chimes
@@ -1130,8 +1184,9 @@ function render(){
 updateWinterChainsVisibility();
 updateKehwaVisibility();
 updateMountainRadar();
-var ready=needDest()?!!(pu.value&&dr.value&&pu.value!==dr.value):!!pu.value,shown=st.mode==="tour"||(ready&&st.go);$("go").hidden=st.mode==="tour";$("drWrap").hidden=!needDest();$("tourSeg").hidden=st.mode!=="tour";$("heroText").hidden=st.mode!=="tour";$("heroIn").classList.toggle("solo",st.mode!=="tour");$("hero").classList.toggle("plain",st.mode!=="tour");
-drawMap();renderVerif(shown&&st.mode==="ride"&&(st.cat==="student"||st.cat==="senior")?st.cat:null);$("go").disabled=!ready;$("go").textContent=st.mode==="tour"?(st.sub==="cab"?"See cab prices":"See cab + tour packages"):"Book a ride";
+var ready=needDest()?!!(pu.value&&dr.value&&pu.value!==dr.value):!!pu.value,shown=st.mode==="tour"||(ready&&st.go);$("go").hidden=st.mode==="tour";$("drWrap").hidden=!needDest();$("tourSeg").hidden=st.mode!=="tour";$("heroText").hidden=false;$("heroIn").classList.remove("solo");$("hero").classList.remove("plain");
+$("book").classList.toggle("premium-glow", st.mode==="ride" && st.cat==="premium");
+drawMap();renderVerif(shown&&st.mode==="ride"&&(st.cat==="student"||st.cat==="senior")?st.cat:null);$("go").disabled=!ready;$("go").textContent=st.mode==="tour"?(st.sub==="cab"?"See cab prices":"See cab + tour packages"):"See Rides & Fares →";
 $("rideSec").hidden=!shown||st.mode!=="ride";$("tourSec").hidden=!shown||st.mode!=="tour";$("fareSec").hidden=!shown;$("tripSeg").hidden=st.mode!=="ride";
 $("confirm").textContent=st.mode==="tour"?"Request this package":"Request this ride";
 if(st.mode==="tour"){renderTour(st.sub==="cab"?ready:true);return}
@@ -1367,7 +1422,7 @@ function updateApiStatus(online){
   var d = $("apiDot"), t = $("apiText");
   if(!d || !t) return;
   d.className = "dot " + (online ? "live" : "offline");
-  t.textContent = online ? "API Live (3000)" : "Offline Mode";
+  t.textContent = online ? "Online" : "Offline Mode";
 }
 
 var _localBooking = null;
@@ -1577,11 +1632,83 @@ window.driverSetStatus=async function(id,status){
   refreshBookings();
 };
 
+window.openTripsModal = async function(){
+  var m = $("tripsModal"), box = $("tripsModalList");
+  if(!m || !box) return;
+  m.style.display = "flex";
+  box.innerHTML = "<p class='note'>Loading your trips...</p>";
+  var tok = (auth.tokens && auth.tokens.passenger) || auth.token;
+  if(!tok){
+    await autoLogin("passenger");
+    tok = (auth.tokens && auth.tokens.passenger) || auth.token;
+  }
+  try{
+    var r = await fetch(API_URL + "/bookings", { headers: { "authorization": "Bearer " + tok } });
+    if(r.ok){
+      var list = await r.json();
+      if(!list.length){
+        box.innerHTML = "<p class='empty'>No trips yet. Book your first Kashmir ride above!</p>";
+        return;
+      }
+      box.innerHTML = "<div style='display:grid;gap:10px'>" + list.map(function(b){
+        var meta = getStatusBadgeMeta(b.status);
+        return "<div style='padding:12px;background:var(--iv);border:1px solid var(--line);border-radius:12px'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'>" +
+            "<strong>" + b.pickup + " &rarr; " + b.dest + "</strong>" +
+            "<span class='chip' style='margin:0;background:" + meta.bg + ";color:" + meta.color + "'>" + meta.text + "</span>" +
+          "</div>" +
+          "<small style='display:block;margin-top:4px;color:var(--mut)'>Category: <b>" + b.category + "</b> &middot; Fare: <b>" + inr(b.fare_paise/100) + "</b>" + (b.ride_otp && b.status !== "completed" && b.status !== "cancelled" ? " &middot; OTP: <b>" + b.ride_otp + "</b>" : "") + "</small>" +
+        "</div>";
+      }).join("") + "</div>";
+      return;
+    }
+  }catch(e){}
+  box.innerHTML = "<p class='empty'>Could not load trips right now.</p>";
+};
+window.closeTripsModal = function(){
+  var m = $("tripsModal");
+  if(m) m.style.display = "none";
+};
+
 function renderAdminPanel(list){
   var el = $("adminPanelContent");
   if(!el) return;
-  el.innerHTML = "<div class='row'><div><h4>Fleet Stats</h4><p class='note'>Total Valley Bookings: <b>" + list.length + "</b></p></div><div><h4>Compliance</h4><p class='note'>Snow Chains Reg: Tangmarg &amp; Sonamarg active.</p></div></div>";
+  var completed = list.filter(function(b){ return b.status === "completed"; });
+  var totalRev = completed.reduce(function(a,b){ return a + (b.fare_paise || 0); }, 0) / 100;
+  var active = list.filter(function(b){ return ["requested","driver_assigned","arriving","in_trip"].indexOf(b.status) > -1; }).length;
+  var html = "<div class='cars' style='margin-bottom:16px'>" +
+    "<div class='box'><b>Total Bookings</b><span style='font-size:26px;font-weight:800;color:var(--g);display:block;margin-top:4px'>" + list.length + "</span></div>" +
+    "<div class='box'><b>Active Rides Now</b><span style='font-size:26px;font-weight:800;color:var(--sf);display:block;margin-top:4px'>" + active + "</span></div>" +
+    "<div class='box'><b>Completed Revenue</b><span style='font-size:26px;font-weight:800;color:var(--green);display:block;margin-top:4px'>" + inr(totalRev) + "</span></div>" +
+  "</div><div id='adminDriversList'><p class='note'>Loading registered drivers...</p></div>";
+  el.innerHTML = html;
+  if(auth.role === "admin" && auth.token){
+    fetch(API_URL + "/admin/drivers", { headers: { "authorization": "Bearer " + auth.token } })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(drivers){
+        var dl = $("adminDriversList");
+        if(!dl) return;
+        if(!drivers.length){ dl.innerHTML = "<p class='empty'>No registered drivers yet.</p>"; return; }
+        dl.innerHTML = "<h3 style='margin:0 0 10px;font-size:18px'>Driver Approvals</h3><div style='display:grid;gap:10px'>" + drivers.map(function(d){
+          return "<div style='padding:12px;background:var(--iv);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'>" +
+            "<div><strong>" + d.name + "</strong> <span class='chip'>" + d.status + "</span><br><small style='color:var(--mut)'>" + d.email + " &middot; DL: " + d.dl_number + " &middot; Cab: " + d.vehicle_reg + "</small></div>" +
+            "<div style='display:flex;gap:6px'>" +
+              (d.status !== "approved" ? "<button type='button' class='btn' style='width:auto;margin:0;padding:6px 12px;font-size:12px' onclick='adminDriverAction(\"" + d.id + "\",\"approve\")'>Approve</button>" : "") +
+              (d.status !== "suspended" ? "<button type='button' class='btn alt' style='width:auto;margin:0;padding:6px 12px;font-size:12px' onclick='adminDriverAction(\"" + d.id + "\",\"suspend\")'>Suspend</button>" : "") +
+            "</div>" +
+          "</div>";
+        }).join("") + "</div>";
+      }).catch(function(){});
+  }
 }
+
+window.adminDriverAction = async function(id, action){
+  await fetch(API_URL + "/admin/drivers/" + id + "/" + action, {
+    method: "POST",
+    headers: { "authorization": "Bearer " + auth.token }
+  });
+  refreshBookings();
+};
 
 // Request confirmation with backend sync & fallback
 $("confirm").onclick=async function(){

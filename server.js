@@ -87,6 +87,8 @@ export function createApp(cfg = {}) {
   const routes = [];
   const R = (method, path, role, fn) => routes.push({ method, re: new RegExp("^" + path.replace(/:(\w+)/g, "(?<$1>[^/]+)") + "$"), role, fn });
 
+  R("GET", "/health", null, () => [200, { ok: true, service: "kashcab-api", time: now() }]);
+
   const otps = new Map();
   R("POST", "/auth/otp/send", null, ({ body, ip }) => {
     limit("otp" + ip, c.authLimit, 900000);
