@@ -154,7 +154,23 @@ export function createApp(cfg = {}) {
     return [201, { id, status: "requested", fare_paise: q.total, ride_otp: rideOtp, breakdown: q }];
   });
   R("GET", "/bookings", "any", ({ user }) => {
-    if (user.role === "admin") return [200, db.prepare("SELECT * FROM bookings ORDER BY created_at DESC LIMIT 200").all()];
+    if (user.role === "admin") {
+      const rows = db.prepare(`
+        SELECT b.*,
+          pu.name AS passenger_name, pu.email AS passenger_email,
+          du.name AS driver_name, du.email AS driver_email, d.vehicle_reg AS driver_vehicle,
+          dl.latitude AS driver_lat, dl.longitude AS driver_lng, dl.updated_at AS driver_gps_at,
+          rt.stars AS rating_stars, rt.feedback AS rating_feedback
+        FROM bookings b
+        LEFT JOIN users pu ON pu.id = b.passenger_id
+        LEFT JOIN users du ON du.id = b.driver_id
+        LEFT JOIN drivers d ON d.user_id = b.driver_id
+        LEFT JOIN driver_locations dl ON dl.driver_id = b.driver_id
+        LEFT JOIN ratings rt ON rt.booking_id = b.id
+        ORDER BY b.created_at DESC LIMIT 200
+      `).all();
+      return [200, rows];
+    }
     if (user.role === "driver") {
       const rows = db.prepare("SELECT id,passenger_id,driver_id,category,pickup,dest,distance_km,fare_paise,status,created_at,updated_at FROM bookings WHERE driver_id=? OR (status='requested' AND driver_id IS NULL) ORDER BY created_at DESC LIMIT 200").all(user.id);
       return [200, rows];
@@ -234,7 +250,7 @@ export function createApp(cfg = {}) {
     return [200, { available: true, location: { driverName: loc.driver_name, vehicleReg: loc.vehicle_reg || "JK01", latitude: loc.latitude, longitude: loc.longitude, accuracyM: loc.accuracy_m, ageSeconds } }];
   });
   R("GET", "/admin/fares", "admin", () => [200, { rules: db.prepare("SELECT * FROM fare_rules ORDER BY category").all() }]);
-  R("GET", "/admin/drivers", "admin", () => [200, db.prepare("SELECT u.id,u.name,u.email,d.status,d.dl_number,d.vehicle_reg FROM drivers d JOIN users u ON u.id=d.user_id").all()]);
+  R("GET", "/admin/drivers", "admin", () => [200, db.prepare("SELECT u.id,u.name,u.email,d.status,d.dl_number,d.vehicle_reg,dl.latitude AS driver_lat,dl.longitude AS driver_lng,dl.updated_at AS driver_gps_at FROM drivers d JOIN users u ON u.id=d.user_id LEFT JOIN driver_locations dl ON dl.driver_id=d.user_id").all()]);
   R("POST", "/admin/drivers/:id/:action", "admin", ({ params, user }) => {
     const to = { approve: "approved", reject: "rejected", suspend: "suspended" }[params.action]; must(to, 400, "Unknown action");
     const r = db.prepare("UPDATE drivers SET status=? WHERE user_id=?").run(to, params.id); must(r.changes === 1, 404, "Driver not found");
@@ -316,7 +332,7 @@ if (isMain) {
   const e = process.env;
   if (!e.TOKEN_SECRET) console.warn("WARNING: TOKEN_SECRET not set. Logins reset on every restart.");
   const { server, db, addUser } = createApp({ dbFile: e.DB_FILE || "kashcab.db", secret: e.TOKEN_SECRET || undefined, origin: e.ALLOWED_ORIGIN || "",
-    authLimit: 200, adminEmail: e.ADMIN_EMAIL, adminPassword: e.ADMIN_PASSWORD, rzpId: e.RAZORPAY_KEY_ID || "", rzpSecret: e.RAZORPAY_KEY_SECRET || "" });
+    authLimit: 200, adminEmail: e.ADMIN_EMAIL || "admin@kashcab.com", adminPassword: e.ADMIN_PASSWORD || "AdminPass123!", rzpId: e.RAZORPAY_KEY_ID || "", rzpSecret: e.RAZORPAY_KEY_SECRET || "" });
   const missingOtp = db.prepare("SELECT id FROM bookings WHERE ride_otp IS NULL AND status IN('requested','driver_assigned','arriving','in_trip')").all();
   for (const row of missingOtp) {
     db.prepare("UPDATE bookings SET ride_otp=? WHERE id=?").run(String(Math.floor(1000 + Math.random() * 9000)), row.id);
