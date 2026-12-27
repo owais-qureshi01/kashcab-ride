@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d2d"><title>KashCab Ride · Operations</title>
+<style>
+:root{--green:#123d2d;--green2:#1d5b42;--gold:#d99a32;--paper:#f5f5ef;--ink:#18251e;--muted:#68766e;--line:#e2e7df;--white:#fff;--red:#a33b32}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",Inter,system-ui,Segoe UI,sans-serif}header{background:var(--green);color:white;padding:18px max(22px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}header a{color:white;text-decoration:none;font-weight:800;font-size:21px}.brand small{display:block;color:#d9e6dc;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}.wrap{max-width:1160px;margin:30px auto;padding:0 20px}.hero{background:linear-gradient(120deg,#123d2d,#286447);color:white;border-radius:22px;padding:26px 30px;margin-bottom:22px}.hero h1{font-size:clamp(26px,4vw,38px);margin:0 0 5px}.hero p{margin:0;color:#e1eee4}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 8px 24px #183c2910}.card h2,.card h3{margin:0 0 12px}.stat{font-size:30px;font-weight:800;color:var(--green)}.muted,.hint{color:var(--muted);font-size:13px}.wide{grid-column:1/-1}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.field{display:grid;gap:5px;margin:10px 0}label{font-size:13px;font-weight:700}input,select{width:100%;border:1px solid #d6ded5;border-radius:10px;padding:12px;background:#fff;font:inherit;color:var(--ink)}button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--green2);color:white;font:700 14px inherit;cursor:pointer}button.alt{background:#edf3ee;color:var(--green)}button.danger{background:#f8e9e7;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}.pill{display:inline-block;border-radius:999px;background:#edf3ee;color:var(--green);padding:5px 10px;font-size:12px;font-weight:700}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}.empty{padding:18px;border:1px dashed #cbd7cd;border-radius:12px;color:var(--muted);text-align:center}.notice{padding:12px;border-radius:10px;background:#fff6e6;color:#765014;margin:12px 0}.error{color:var(--red);font-size:13px}.hidden{display:none!important}.login{max-width:520px;margin:25px auto}.login h2{margin-top:0}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:22px}.wrap{margin:18px auto}header{padding:15px 20px}}
+</style></head><body>
+<header><a class="brand" href="/">KashCab Ride<small>Your Kashmir. Your Ride. Your Price.</small></a><div class="row"><span id="connection" class="pill">Checking server…</span><a href="/" style="font-size:13px">← Booking page</a></div></header>
+<div class="wrap"><section class="hero"><h1 id="welcome">Operations hub</h1><p>Passenger bookings, driver dispatch, live GPS tracking, and platform administration in one place.</p></section>
+<section id="auth" class="card login"><h2>Sign in to KashCab</h2><p class="muted">Use your registered account or create a driver account.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button id="login">Sign in</button><button class="alt" id="showRegister">Create driver account</button></div><div id="regFields" class="hidden"><div class="field"><label>Full name</label><input id="name"></div><div class="field"><label>Driving licence number</label><input id="licence" placeholder="e.g. JK01-2023-0099"></div><div class="field"><label>Vehicle registration</label><input id="vehicle" placeholder="e.g. JK01AB1234"></div><button id="register">Submit driver registration</button><p class="hint">New drivers remain pending until an administrator reviews and approves them.</p></div><p id="authError" class="error" role="alert"></p></section>
+<section id="app" class="hidden"><div class="row" style="justify-content:space-between;margin-bottom:12px"><div><b id="identity"></b> <span id="role" class="pill"></span><p id="roleHint" class="muted" style="margin:4px 0"></p></div><button class="alt" id="logout">Log out</button></div>
+<div id="driverPending" class="notice hidden">Your driver account is awaiting approval. You can access dispatch after the admin approves your documents and vehicle details.</div>
+<div id="passengerView" class="hidden"><div class="grid"><div class="card"><div class="muted">My account</div><div class="stat">Passenger</div><p class="hint">Your bookings are listed below.</p></div><div class="card"><div class="muted">Booking support</div><div class="stat">24/7</div><p class="hint">For emergencies in India call 112.</p></div><div class="card"><div class="muted">Booking access</div><div class="stat">Live API</div><p class="hint">Create rides from the booking page.</p></div><div class="card wide"><h3>My rides</h3><div id="myBookings" class="empty">Loading bookings…</div></div><div class="card wide"><h3>Live driver tracking</h3><div id="passengerTracking" class="empty">Choose Track driver on an assigned ride to view the driver's latest shared location.</div></div></div></div>
+<div id="driverView" class="hidden"><div class="grid"><div class="card"><div class="muted">Driver status</div><div class="stat" id="driverState">—</div><p class="hint">Only approved drivers can accept requests.</p></div><div class="card"><div class="muted">Dispatch</div><div class="stat">Live queue</div><p class="hint">Auto-refreshes every 10 seconds.</p></div><div class="card"><div class="muted">Trip workflow</div><div class="stat">4 stages</div><p class="hint">Assigned → arriving → OTP verify → completed.</p></div><div class="card wide"><h3>Share your live location</h3><p class="hint">While online, your location is shared with the passenger of your active assigned ride.</p><div class="row"><button id="startLocation">Go online &amp; share location</button><button class="alt" id="stopLocation" disabled>Stop sharing</button><span id="locationState" class="pill">Offline</span></div></div><div class="card wide"><div class="row" style="justify-content:space-between"><h3>Available ride requests</h3><button class="alt" id="refreshDriver">Refresh</button></div><div id="requests" class="empty">Loading…</div></div><div class="card wide"><h3>My assigned rides</h3><div id="driverTrips" class="empty">Loading…</div></div></div></div>
+<div id="adminView" class="hidden"><div class="grid"><div class="card"><div class="muted">Driver records</div><div class="stat" id="driverCount">—</div></div><div class="card"><div class="muted">Bookings</div><div class="stat" id="bookingCount">—</div></div><div class="card"><div class="muted">Completed revenue</div><div class="stat" id="revCount">—</div></div><div class="card wide"><div class="row" style="justify-content:space-between"><h3>Driver approvals</h3><button class="alt" id="refreshAdmin">Refresh dashboard</button></div><div id="driversTable" class="empty">Loading…</div></div><div class="card wide"><h3>All bookings</h3><div id="bookingsTable" class="empty">Loading…</div></div><div class="card wide"><h3>Fare rules</h3><p class="hint">Amounts shown and saved by the backend are in Indian rupees. Changes affect future quotes.</p><div id="faresTable" class="empty">Loading…</div></div></div></div>
+</section></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('kc_token')||'',me=null,geoWatch=null,trackingTimer=null,dispatchTimer=null;
+const money=p=>'₹'+(Number(p||0)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+function api(method,path,body){
+  return fetch(path,{
+    method,
+    headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},
+    body:body?JSON.stringify(body):undefined
+  }).then(async r=>{
+    let d=await r.json().catch(()=>({}));
+    if(!r.ok)throw Error(d.message||d.error||'Request failed');
+    return d;
+  });
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(headers,rows){
+  if(!rows.length)return '<div class="empty">Nothing to show yet.</div>';
+  return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+}
+function showError(e){$('authError').textContent=e.message||''}
+
+$('showRegister').onclick=()=>{
+  $('regFields').classList.toggle('hidden');
+  $('showRegister').textContent=$('regFields').classList.contains('hidden')?'Create driver account':'Hide registration';
+};
+$('login').onclick=async()=>{
+  try{
+    showError({message:''});
+    let d=await api('POST','/auth/login',{email:$('email').value,password:$('password').value});
+    token=d.token;sessionStorage.setItem('kc_token',token);await loadMe();
+  }catch(e){showError(e)}
+};
+$('register').onclick=async()=>{
+  try{
+    showError({message:''});
+    await api('POST','/auth/register',{email:$('email').value,password:$('password').value,name:$('name').value,role:'driver',dl_number:$('licence').value,vehicle_reg:$('vehicle').value});
+    let d=await api('POST','/auth/login',{email:$('email').value,password:$('password').value});
+    token=d.token;sessionStorage.setItem('kc_token',token);await loadMe();
+  }catch(e){showError(e)}
+};
+$('logout').onclick=()=>{
+  stopLocation();if(trackingTimer)clearInterval(trackingTimer);if(dispatchTimer)clearInterval(dispatchTimer);
+  token='';me=null;sessionStorage.removeItem('kc_token');$('app').classList.add('hidden');$('auth').classList.remove('hidden');
+};
+
+async function loadMe(){
+  let res=await api('GET','/user/profile');
+  me=res.user;
+  $('auth').classList.add('hidden');$('app').classList.remove('hidden');
+  $('identity').textContent=me.name+' · '+me.email;
+  $('role').textContent=me.role.toUpperCase();
+  $('welcome').textContent='Welcome, '+me.name.split(' ')[0];
+  ['passengerView','driverView','adminView','driverPending'].forEach(id=>$(id).classList.add('hidden'));
+  $('roleHint').textContent=({passenger:'Manage your rides and track your driver.',driver:'Accept trips, verify OTP, and share GPS.',admin:'Review drivers, monitor bookings and manage fares.'})[me.role];
+  if(me.role==='passenger'){
+    $('passengerView').classList.remove('hidden');
+    await loadPassenger();
+  }else if(me.role==='driver'){
+    if(me.driverStatus==='approved'){
+      $('driverView').classList.remove('hidden');
+      $('driverState').textContent='APPROVED';
+      await loadDriver();
+      if(dispatchTimer)clearInterval(dispatchTimer);
+      dispatchTimer=setInterval(()=>loadDriver().catch(()=>{}),10000);
+    }else{
+      $('driverPending').classList.remove('hidden');
+      $('driverState').textContent=(me.driverStatus||'pending').toUpperCase();
+    }
+  }else{
+    $('adminView').classList.remove('hidden');
+    await loadAdmin();
+  }
+}
+
+async function loadPassenger(){
+  let list=await api('GET','/bookings');
+  $('myBookings').innerHTML=table(['Ride','Category','Distance','Fare','OTP','Status','Tracking'],list.map(b=>'<tr><td>'+esc(b.pickup)+' → '+esc(b.dest)+'</td><td>'+esc(b.category)+'</td><td>'+esc(b.distance_km)+' km</td><td>'+money(b.fare_paise)+'</td><td><b>'+esc(b.ride_otp||'—')+'</b></td><td><span class="pill">'+esc(b.status)+'</span></td><td>'+(['driver_assigned','arriving','in_trip'].includes(b.status)?'<button class="alt" data-track="'+esc(b.id)+'">Track driver</button>':'—')+'</td></tr>'));
+  document.querySelectorAll('[data-track]').forEach(x=>x.onclick=()=>trackBooking(x.dataset.track));
+}
+
+async function loadDriver(){
+  let list=await api('GET','/bookings');
+  let open=list.filter(b=>b.status==='requested');
+  let mine=list.filter(b=>b.driver_id===me.id);
+  $('requests').innerHTML=open.length?open.map(r=>'<div class="card" style="margin:8px 0"><b>'+esc(r.pickup)+' → '+esc(r.dest)+'</b><p class="hint">'+esc(r.category)+' · '+esc(r.distance_km)+' km · '+money(r.fare_paise)+'</p><button data-accept="'+esc(r.id)+'">Accept ride</button></div>').join(''):'<div class="empty">No open ride requests right now.</div>';
+  $('driverTrips').innerHTML=mine.length?mine.map(r=>{
+    let act='';
+    if(r.status==='driver_assigned') act='<button class="alt" data-status="arriving" data-id="'+esc(r.id)+'">Mark arriving</button>';
+    else if(r.status==='arriving') act='<div class="row" style="margin-top:8px"><input id="otp_'+esc(r.id)+'" maxlength="4" placeholder="4-digit passenger OTP" style="max-width:190px;padding:8px"><button data-start="'+esc(r.id)+'">Verify OTP &amp; Start</button></div>';
+    else if(r.status==='in_trip') act='<button data-status="completed" data-id="'+esc(r.id)+'">Complete trip</button>';
+    return '<div class="card" style="margin:8px 0"><b>'+esc(r.pickup)+' → '+esc(r.dest)+'</b><p class="hint">'+esc(r.status)+' · '+money(r.fare_paise)+'</p><div class="actions">'+act+'</div></div>';
+  }).join(''):'<div class="empty">No assigned rides yet.</div>';
+  document.querySelectorAll('[data-accept]').forEach(x=>x.onclick=async()=>{try{await api('POST','/bookings/'+x.dataset.accept+'/accept',{});await loadDriver()}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-status]').forEach(x=>x.onclick=async()=>{try{await api('POST','/bookings/'+x.dataset.id+'/status',{status:x.dataset.status});await loadDriver()}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-start]').forEach(x=>x.onclick=async()=>{try{let otp=$('otp_'+x.dataset.start).value.trim();await api('POST','/bookings/'+x.dataset.start+'/status',{status:'in_trip',otp});await loadDriver()}catch(e){alert(e.message)}});
+}
+
+function startLocation(){
+  if(!navigator.geolocation){$('locationState').textContent='GPS unavailable';return}
+  if(geoWatch!==null)return;
+  $('locationState').textContent='Requesting permission…';
+  geoWatch=navigator.geolocation.watchPosition(async pos=>{
+    try{
+      await api('PUT','/driver/location',{latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracyM:pos.coords.accuracy});
+      $('locationState').textContent='Sharing · updated now';
+      $('startLocation').disabled=true;$('stopLocation').disabled=false;
+    }catch(e){$('locationState').textContent=e.message}
+  },err=>{$('locationState').textContent=err.message;stopLocation()},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+}
+function stopLocation(){
+  if(geoWatch!==null)navigator.geolocation.clearWatch(geoWatch);
+  geoWatch=null;
+  if($('locationState'))$('locationState').textContent='Not sharing';
+  if($('startLocation'))$('startLocation').disabled=false;
+  if($('stopLocation'))$('stopLocation').disabled=true;
+}
+async function trackBooking(id){
+  if(trackingTimer)clearInterval(trackingTimer);
+  const update=async()=>{
+    try{
+      const d=await api('GET','/bookings/'+id+'/location');
+      if(!d.available){
+        $('passengerTracking').textContent=d.reason==='location_stale'?'Driver location is temporarily stale. Waiting for the next GPS update…':'Waiting for your driver to share a GPS location…';
+        return;
+      }
+      const l=d.location;
+      $('passengerTracking').innerHTML='<b>'+esc(l.driverName)+' · '+esc(l.vehicleReg)+'</b><p>Last updated '+esc(l.ageSeconds)+' seconds ago · GPS accuracy '+esc(Math.round(l.accuracyM||0))+' m</p><p>Location: '+esc(l.latitude.toFixed(5))+', '+esc(l.longitude.toFixed(5))+'</p><a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(l.latitude+','+l.longitude)+'">Open driver location in Google Maps ↗</a>';
+    }catch(e){$('passengerTracking').textContent=e.message}
+  };
+  await update();
+  trackingTimer=setInterval(update,5000);
+}
+$('startLocation').onclick=startLocation;$('stopLocation').onclick=stopLocation;
+
+async function loadAdmin(){
+  let [drivers,bookings,fares]=await Promise.all([api('GET','/admin/drivers'),api('GET','/bookings'),api('GET','/admin/fares')]);
+  $('driverCount').textContent=drivers.length;
+  $('bookingCount').textContent=bookings.length;
+  let rev=bookings.filter(x=>x.status==='completed').reduce((a,b)=>a+(b.fare_paise||0),0);
+  $('revCount').textContent=money(rev);
+  $('driversTable').innerHTML=table(['Driver','Email','Licence','Vehicle','Status','Actions'],drivers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.dl_number)+'</td><td>'+esc(x.vehicle_reg)+'</td><td>'+esc(x.status)+'</td><td><div class="actions">'+(x.status==='pending'?'<button data-driver="'+esc(x.id)+'" data-action="approve">Approve</button><button class="danger" data-driver="'+esc(x.id)+'" data-action="reject">Reject</button>':x.status==='approved'?'<button class="danger" data-driver="'+esc(x.id)+'" data-action="suspend">Suspend</button>':'<button data-driver="'+esc(x.id)+'" data-action="approve">Approve</button>')+'</div></td></tr>'));
+  $('bookingsTable').innerHTML=table(['ID','Route','Category','Fare','Status'],bookings.map(x=>'<tr><td><code>'+esc(x.id.slice(0,8))+'</code></td><td>'+esc(x.pickup)+' → '+esc(x.dest)+'</td><td>'+esc(x.category)+'</td><td>'+money(x.fare_paise)+'</td><td><span class="pill">'+esc(x.status)+'</span></td></tr>'));
+  $('faresTable').innerHTML=table(['Category','Base ₹','Per km ₹','Per min ₹','Fee ₹','Discount %','Save'],fares.rules.map(x=>'<tr data-fare="'+esc(x.category)+'"><td>'+esc(x.category)+'</td>'+[['base',x.base],['per_km',x.per_km],['per_min',x.per_min],['fee',x.fee],['discount_pct',x.discount_pct]].map(y=>'<td><input style="min-width:75px;padding:7px" type="number" step="0.01" data-field="'+y[0]+'" value="'+y[1]+'"></td>').join('')+'<td><button data-savefare="'+esc(x.category)+'">Save</button></td></tr>'));
+  document.querySelectorAll('[data-driver]').forEach(x=>x.onclick=async()=>{try{await api('POST','/admin/drivers/'+x.dataset.driver+'/'+x.dataset.action,{});await loadAdmin()}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-savefare]').forEach(x=>x.onclick=async()=>{try{let tr=x.closest('tr'),body={active:true};tr.querySelectorAll('[data-field]').forEach(i=>body[i.dataset.field]=Number(i.value));await api('PUT','/admin/fares/'+x.dataset.savefare,body);alert('Fare rule saved');await loadAdmin()}catch(e){alert(e.message)}});
+}
+
+$('refreshDriver').onclick=()=>loadDriver().catch(e=>alert(e.message));
+$('refreshAdmin').onclick=()=>loadAdmin().catch(e=>alert(e.message));
+$('connection').textContent='API checking…';
+api('GET','/health').then(()=>{$('connection').textContent='API connected';if(token)loadMe().catch(()=>{token='';sessionStorage.removeItem('kc_token')})}).catch(()=>$('connection').textContent='API offline');
+})();
+</script></body></html>

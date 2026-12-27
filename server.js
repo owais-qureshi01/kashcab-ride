@@ -52,7 +52,8 @@ export function createApp(cfg = {}) {
   CREATE INDEX IF NOT EXISTS b_pass ON bookings(passenger_id,status);
   CREATE TABLE IF NOT EXISTS payments(id TEXT PRIMARY KEY, booking_id TEXT NOT NULL REFERENCES bookings(id), order_id TEXT UNIQUE NOT NULL, payment_id TEXT UNIQUE, amount_paise INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'created', verified_at TEXT);
   CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id TEXT NOT NULL, action TEXT NOT NULL, target TEXT, at TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS ratings(id TEXT PRIMARY KEY, booking_id TEXT NOT NULL REFERENCES bookings(id), stars INTEGER NOT NULL, feedback TEXT, tags TEXT, created_at TEXT NOT NULL);`);
+  CREATE TABLE IF NOT EXISTS ratings(id TEXT PRIMARY KEY, booking_id TEXT NOT NULL REFERENCES bookings(id), stars INTEGER NOT NULL, feedback TEXT, tags TEXT, created_at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS driver_locations(driver_id TEXT PRIMARY KEY REFERENCES users(id), latitude REAL NOT NULL, longitude REAL NOT NULL, accuracy_m REAL, updated_at TEXT NOT NULL);`);
   try { db.exec("ALTER TABLE bookings ADD COLUMN ride_otp TEXT"); } catch {}
   for (const [k, v] of Object.entries(CATEGORIES))
     db.prepare("INSERT OR IGNORE INTO fare_rules VALUES(?,?,?,?,?,?,1)").run(k, ...v);
@@ -113,7 +114,10 @@ export function createApp(cfg = {}) {
     }
     return [200, { token: sign({ u: u.id, exp: Date.now() + 8 * 3600e3 }), role: u.role, user: { id: u.id, name: u.name, email: u.email, phone } }];
   });
-  R("GET", "/user/profile", "any", ({ user }) => [200, { user }]);
+  R("GET", "/user/profile", "any", ({ user }) => {
+    const drv = user.role === "driver" ? db.prepare("SELECT status,dl_number,vehicle_reg FROM drivers WHERE user_id=?").get(user.id) : null;
+    return [200, { user: { ...user, driverStatus: drv ? drv.status : undefined, vehicleReg: drv ? drv.vehicle_reg : undefined } }];
+  });
   R("PUT", "/user/profile", "any", ({ body, user }) => {
     const name = text(body.name, 2, 80, "name");
     db.prepare("UPDATE users SET name=? WHERE id=?").run(name, user.id);
@@ -212,6 +216,24 @@ export function createApp(cfg = {}) {
     db.prepare("INSERT INTO ratings VALUES(?,?,?,?,?,?)").run(id, b.id, stars, feedback, tags, now());
     return [200, { ok: true, id, stars }];
   });
+  R("PUT", "/driver/location", "driver", ({ body, user }) => {
+    const lat = Number(body.latitude), lng = Number(body.longitude), acc = body.accuracyM != null ? Number(body.accuracyM) : null;
+    must(Number.isFinite(lat) && lat >= -90 && lat <= 90 && Number.isFinite(lng) && lng >= -180 && lng <= 180, 400, "Invalid GPS coordinates");
+    db.prepare("INSERT INTO driver_locations(driver_id,latitude,longitude,accuracy_m,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(driver_id) DO UPDATE SET latitude=excluded.latitude,longitude=excluded.longitude,accuracy_m=excluded.accuracy_m,updated_at=excluded.updated_at")
+      .run(user.id, lat, lng, acc, now());
+    return [200, { ok: true }];
+  });
+  R("GET", "/bookings/:id/location", "passenger", ({ params, user }) => {
+    const b = mine(user, params.id);
+    must(b.passenger_id === user.id, 403, "Not your booking");
+    if (!b.driver_id || !["driver_assigned", "arriving", "in_trip"].includes(b.status)) return [200, { available: false, reason: "no_active_driver" }];
+    const loc = db.prepare("SELECT dl.*, u.name AS driver_name, d.vehicle_reg FROM driver_locations dl JOIN users u ON u.id=dl.driver_id LEFT JOIN drivers d ON d.user_id=dl.driver_id WHERE dl.driver_id=?").get(b.driver_id);
+    if (!loc) return [200, { available: false, reason: "waiting_for_gps" }];
+    const ageSeconds = Math.max(0, Math.round((Date.now() - Date.parse(loc.updated_at)) / 1000));
+    if (ageSeconds > 120) return [200, { available: false, reason: "location_stale" }];
+    return [200, { available: true, location: { driverName: loc.driver_name, vehicleReg: loc.vehicle_reg || "JK01", latitude: loc.latitude, longitude: loc.longitude, accuracyM: loc.accuracy_m, ageSeconds } }];
+  });
+  R("GET", "/admin/fares", "admin", () => [200, { rules: db.prepare("SELECT * FROM fare_rules ORDER BY category").all() }]);
   R("GET", "/admin/drivers", "admin", () => [200, db.prepare("SELECT u.id,u.name,u.email,d.status,d.dl_number,d.vehicle_reg FROM drivers d JOIN users u ON u.id=d.user_id").all()]);
   R("POST", "/admin/drivers/:id/:action", "admin", ({ params, user }) => {
     const to = { approve: "approved", reject: "rejected", suspend: "suspended" }[params.action]; must(to, 400, "Unknown action");
@@ -238,6 +260,7 @@ export function createApp(cfg = {}) {
       if (!route && req.method === "GET") {
         let reqPath = url.pathname;
         if (reqPath === "/") reqPath = "/index.html";
+        if (reqPath === "/operations") reqPath = "/operations.html";
         const baseDir = path.dirname(fileURLToPath(import.meta.url));
         const filePath = path.join(baseDir, reqPath.replace(/^\/+/, ""));
         if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {

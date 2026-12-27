@@ -255,6 +255,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:28px 20px;borde
   <div class="right">
     <span id="userStatusPill" class="user-profile-pill" style="display:none">👤 <span id="userStatusText">Passenger</span></span>
     <button type="button" onclick="openTripsModal()" title="View your ride history">📜 My Trips</button>
+    <a href="/operations" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none">🛠️ Operations</a>
     <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light/Dark theme">🌓 Theme</button>
     <button type="button" id="pwaInstallBtn" class="btn pwa" style="display:none;margin:0;padding:4px 10px;font-size:12px" onclick="installPWA()">📲 Install App</button>
     <button type="button" id="authBtn" onclick="openLoginOverlay()">📱 Login</button>
@@ -1710,6 +1711,29 @@ window.adminDriverAction = async function(id, action){
   refreshBookings();
 };
 
+window.checkLiveDriverGps = async function(){
+  var box = $("liveDriverGpsBox");
+  if(!box || !st.bookingId) return;
+  if(st.bookingId.startsWith("local-")){
+    box.innerHTML = "📍 Live GPS tracking is active on server-backed rides.";
+    return;
+  }
+  box.innerHTML = "Checking driver GPS...";
+  var tok = (auth.tokens && auth.tokens.passenger) || auth.token;
+  try{
+    var r = await fetch(API_URL + "/bookings/" + st.bookingId + "/location", { headers: { "authorization": "Bearer " + tok } });
+    var d = await r.json();
+    if(!d.available){
+      box.innerHTML = d.reason === "no_active_driver" ? "⏳ Waiting for a driver to accept your ride." : "📡 Waiting for driver to share live GPS from Operations.";
+      return;
+    }
+    var l = d.location;
+    box.innerHTML = "📍 <b>" + l.driverName + "</b> (" + l.vehicleReg + ") &middot; Updated " + l.ageSeconds + "s ago &middot; <a target='_blank' rel='noopener' href='https://www.google.com/maps?q=" + encodeURIComponent(l.latitude + "," + l.longitude) + "'>Open in Google Maps ↗</a>";
+  }catch(e){
+    box.innerHTML = "Could not check driver GPS right now.";
+  }
+};
+
 // Request confirmation with backend sync & fallback
 $("confirm").onclick=async function(){
   if(!valid())return;
@@ -1761,9 +1785,11 @@ function getBookingConfirmationHTML(isSQLite, bookingId, fareAmount, payMethod, 
       "<button type='button' class='btn alt' style='margin:0;padding:5px 12px;font-size:12px' onclick='copySafetyPin(\"" + pin + "\")'>📋 Copy Ride OTP</button>" +
     "</div>" +
     (st.kehwa ? "<div class='note' style='background:color-mix(in srgb,var(--g) 12%,transparent);border:1px solid var(--g);padding:8px 10px;border-radius:8px;margin-bottom:8px;font-weight:700;color:var(--ink)'>☕ Royal Kashmiri Hospitality: Hot Saffron Kehwa flask &amp; pre-heated mountain cabin active!</div>" : "") +
+    "<div id='liveDriverGpsBox' style='margin-top:8px;font-size:12px;color:var(--mut)'></div>" +
   "</div>" +
   "<div class='row' style='margin-top:10px;gap:8px;flex-wrap:wrap'>" +
-    "<button class='btn alt' type='button' style='flex:1;min-width:160px;margin:0' onclick='shareTripStatus()'>🛡️ Share Trip with Family</button>" +
+    "<button class='btn alt' type='button' style='flex:1;min-width:140px;margin:0' onclick='checkLiveDriverGps()'>📍 Track Driver GPS</button>" +
+    "<button class='btn alt' type='button' style='flex:1;min-width:140px;margin:0' onclick='shareTripStatus()'>🛡️ Share Trip</button>" +
     "<button class='btn sos' type='button' id='cancel' style='flex:1;min-width:130px;margin:0;background:#dc2626;color:#fff' onclick='openCancelModal()'>❌ Cancel Ride</button>" +
   "</div>" +
   "<button class='btn' type='button' id='openPayBtn' style='margin-top:10px' onclick='openRazorpayModal(" + Math.round(fareAmount * 100) + ")'>💳 Pay with UPI / Cash (Razorpay Modal)</button>";
