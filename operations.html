@@ -9,7 +9,7 @@
 <div id="driverPending" class="notice hidden">Your driver account is awaiting approval. You can access dispatch after the admin approves your documents and vehicle details.</div>
 <div id="passengerView" class="hidden"><div class="grid"><div class="card"><div class="muted">My account</div><div class="stat">Passenger</div><p class="hint">Your bookings are listed below.</p></div><div class="card"><div class="muted">Booking support</div><div class="stat">24/7</div><p class="hint">For emergencies in India call 112.</p></div><div class="card"><div class="muted">Booking access</div><div class="stat">Live API</div><p class="hint">Create rides from the booking page.</p></div><div class="card wide"><h3>My rides</h3><div id="myBookings" class="empty">Loading bookings…</div></div><div class="card wide"><h3>Live driver tracking</h3><div id="passengerTracking" class="empty">Choose Track driver on an assigned ride to view the driver's latest shared location.</div></div></div></div>
 <div id="driverView" class="hidden"><div class="grid"><div class="card"><div class="muted">Driver status</div><div class="stat" id="driverState">—</div><p class="hint">Only approved drivers can accept requests.</p></div><div class="card"><div class="muted">Dispatch</div><div class="stat">Live queue</div><p class="hint">Auto-refreshes every 10 seconds.</p></div><div class="card"><div class="muted">Trip workflow</div><div class="stat">4 stages</div><p class="hint">Assigned → arriving → OTP verify → completed.</p></div><div class="card wide"><h3>Share your live location</h3><p class="hint">While online, your location is shared with the passenger of your active assigned ride.</p><div class="row"><button id="startLocation">Go online &amp; share location</button><button class="alt" id="stopLocation" disabled>Stop sharing</button><span id="locationState" class="pill">Offline</span></div></div><div class="card wide"><div class="row" style="justify-content:space-between"><h3>Available ride requests</h3><button class="alt" id="refreshDriver">Refresh</button></div><div id="requests" class="empty">Loading…</div></div><div class="card wide"><h3>My assigned rides</h3><div id="driverTrips" class="empty">Loading…</div></div></div></div>
-<div id="adminView" class="hidden"><div class="grid"><div class="card"><div class="muted">Driver records</div><div class="stat" id="driverCount">—</div></div><div class="card"><div class="muted">Bookings</div><div class="stat" id="bookingCount">—</div></div><div class="card"><div class="muted">Completed revenue</div><div class="stat" id="revCount">—</div></div><div class="card wide"><div class="row" style="justify-content:space-between"><h3>Driver approvals</h3><button class="alt" id="refreshAdmin">Refresh dashboard</button></div><div id="driversTable" class="empty">Loading…</div></div><div class="card wide"><h3>All bookings</h3><div id="bookingsTable" class="empty">Loading…</div></div><div class="card wide"><h3>Fare rules</h3><p class="hint">Amounts shown and saved by the backend are in Indian rupees. Changes affect future quotes.</p><div id="faresTable" class="empty">Loading…</div></div></div></div>
+<div id="adminView" class="hidden"><div class="grid"><div class="card"><div class="muted">Total Bookings</div><div class="stat" id="bookingCount">—</div><p class="hint" id="activeRidesHint">—</p></div><div class="card"><div class="muted">Customers</div><div class="stat" id="customerCount">—</div><p class="hint">Registered passengers</p></div><div class="card"><div class="muted">Completed Revenue</div><div class="stat" id="revCount">—</div><p class="hint" id="driverCountHint">—</p></div><div class="card wide"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>All Bookings, Customer &amp; Driver Details</h3><div class="row"><input id="bookingSearch" placeholder="Search customer, driver, pickup, dest…" style="width:240px;padding:8px 11px"><select id="bookingStatusFilter" style="width:160px;padding:8px 11px"><option value="">All Statuses</option><option value="requested">Requested</option><option value="driver_assigned">Driver Assigned</option><option value="arriving">Arriving</option><option value="in_trip">In Trip</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button class="alt" id="exportCsv">📥 Export CSV</button><button class="alt" id="refreshAdmin">⟳ Refresh</button></div></div><div id="bookingsTable" class="empty">Loading…</div></div><div class="card wide"><h3>Drivers Directory, Trips &amp; Live GPS</h3><div id="driversTable" class="empty">Loading…</div></div><div class="card wide"><h3>Customers Directory &amp; Records</h3><div id="customersTable" class="empty">Loading…</div></div><div class="card wide"><h3>Fare Rules</h3><p class="hint">Amounts shown and saved by the backend are in Indian rupees. Changes affect future quotes.</p><div id="faresTable" class="empty">Loading…</div></div><div class="card wide"><h3>Admin Audit Log</h3><div id="auditTable" class="empty">Loading…</div></div></div></div>
 </section></div>
 <script>
 (()=>{
@@ -147,20 +147,83 @@ async function trackBooking(id){
 }
 $('startLocation').onclick=startLocation;$('stopLocation').onclick=stopLocation;
 
+let _adminBookings=[];
+function fmtDate(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'})}catch{return iso}}
 function gpsLink(lat,lng,at){
-  if(lat==null||lng==null)return '—';
-  let age=at?Math.max(0,Math.round((Date.now()-Date.parse(at))/1000))+'s ago':'';
-  return '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(lat+','+lng)+'">📍 Live Map ↗</a>'+(age?' <small class="muted">('+esc(age)+')</small>':'');
+  if(lat==null||lng==null)return '<span class="muted">No GPS</span>';
+  const age=at?Math.max(0,Math.round((Date.now()-Date.parse(at))/1000)):null;
+  return '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(lat+','+lng)+'">📍 Map ↗</a>'+(age!==null?'<br><small class="muted">'+age+'s ago</small>':'');
 }
+function renderAdminBookings(){
+  const q=($('bookingSearch')?.value||'').trim().toLowerCase();
+  const st=($('bookingStatusFilter')?.value||'');
+  const filtered=_adminBookings.filter(b=>{
+    if(st&&b.status!==st)return false;
+    if(!q)return true;
+    return [b.id,b.pickup,b.dest,b.category,b.status,b.passenger_name,b.passenger_email,b.driver_name,b.vehicle_reg,b.ride_otp].some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  $('bookingsTable').innerHTML=table(
+    ['Time / ID','Customer','Route & Distance','Category / Fare / Pay','Driver & Cab','OTP','Status','Rating','Live GPS'],
+    filtered.map(x=>'<tr>'+
+      '<td>'+esc(fmtDate(x.created_at))+'<br><code>'+esc(x.id.slice(0,8))+'</code></td>'+
+      '<td><b>'+esc(x.passenger_name||'—')+'</b><br><small class="muted">'+esc(x.passenger_email||'')+'</small></td>'+
+      '<td><b>'+esc(x.pickup)+' → '+esc(x.dest)+'</b><br><small class="muted">'+esc(x.distance_km)+' km</small></td>'+
+      '<td>'+esc(x.category)+' · <b>'+money(x.fare_paise)+'</b><br><small class="muted">Pay: '+esc(x.payment_status||'cash/pending')+'</small></td>'+
+      '<td>'+(x.driver_name?'<b>'+esc(x.driver_name)+'</b><br><small class="muted">'+esc(x.vehicle_reg||'')+' · '+esc(x.dl_number||'')+'</small>':'<span class="muted">Unassigned</span>')+'</td>'+
+      '<td><b>'+esc(x.ride_otp||'—')+'</b></td>'+
+      '<td><span class="pill">'+esc(x.status)+'</span></td>'+
+      '<td>'+(x.rating_stars?'<b>'+esc(x.rating_stars)+'★</b><br><small class="muted">'+esc((x.rating_feedback||'').slice(0,30))+'</small>':'—')+'</td>'+
+      '<td>'+gpsLink(x.driver_lat,x.driver_lng,x.driver_gps_at)+'</td>'+
+    '</tr>')
+  );
+}
+if($('bookingSearch'))$('bookingSearch').oninput=renderAdminBookings;
+if($('bookingStatusFilter'))$('bookingStatusFilter').onchange=renderAdminBookings;
+if($('exportCsv'))$('exportCsv').onclick=()=>{
+  const cols=['id','created_at','status','pickup','dest','distance_km','category','fare_inr','ride_otp','passenger_name','passenger_email','driver_name','vehicle_reg','payment_status','rating_stars','rating_feedback'];
+  const lines=[cols.join(',')].concat(_adminBookings.map(b=>[
+    b.id,b.created_at,b.status,b.pickup,b.dest,b.distance_km,b.category,(Number(b.fare_paise||0)/100).toFixed(2),b.ride_otp||'',b.passenger_name||'',b.passenger_email||'',b.driver_name||'',b.vehicle_reg||'',b.payment_status||'',b.rating_stars||'',b.rating_feedback||''
+  ].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashcab-bookings.csv';a.click();
+};
+
 async function loadAdmin(){
-  let [drivers,bookings,fares]=await Promise.all([api('GET','/admin/drivers'),api('GET','/bookings'),api('GET','/admin/fares')]);
-  $('driverCount').textContent=drivers.length;
+  let [drivers,bookings,customers,fares,audits]=await Promise.all([
+    api('GET','/admin/drivers'),
+    api('GET','/admin/bookings'),
+    api('GET','/admin/customers'),
+    api('GET','/admin/fares'),
+    api('GET','/admin/audit')
+  ]);
+  _adminBookings=bookings;
+  const active=bookings.filter(x=>['requested','driver_assigned','arriving','in_trip'].includes(x.status)).length;
+  const approvedDrv=drivers.filter(x=>x.status==='approved').length;
   $('bookingCount').textContent=bookings.length;
+  $('activeRidesHint').textContent=active+' active ride(s) right now';
+  $('customerCount').textContent=customers.length;
   let rev=bookings.filter(x=>x.status==='completed').reduce((a,b)=>a+(b.fare_paise||0),0);
   $('revCount').textContent=money(rev);
-  $('driversTable').innerHTML=table(['Driver','Email','Licence','Vehicle','Live GPS','Status','Actions'],drivers.map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.email)+'</td><td>'+esc(x.dl_number)+'</td><td>'+esc(x.vehicle_reg)+'</td><td>'+gpsLink(x.driver_lat,x.driver_lng,x.driver_gps_at)+'</td><td><span class="pill">'+esc(x.status)+'</span></td><td><div class="actions">'+(x.status==='pending'?'<button data-driver="'+esc(x.id)+'" data-action="approve">Approve</button><button class="danger" data-driver="'+esc(x.id)+'" data-action="reject">Reject</button>':x.status==='approved'?'<button class="danger" data-driver="'+esc(x.id)+'" data-action="suspend">Suspend</button>':'<button data-driver="'+esc(x.id)+'" data-action="approve">Approve</button>')+'</div></td></tr>'));
-  $('bookingsTable').innerHTML=table(['ID','Passenger','Route &amp; Distance','Category','Fare','OTP','Driver &amp; Vehicle','Live GPS','Status','Rating'],bookings.map(x=>'<tr><td><code>'+esc(x.id.slice(0,8))+'</code></td><td><b>'+esc(x.passenger_name||'Passenger')+'</b><br><small class="muted">'+esc(x.passenger_email||'')+'</small></td><td><b>'+esc(x.pickup)+' → '+esc(x.dest)+'</b><br><small class="muted">'+esc(x.distance_km)+' km</small></td><td>'+esc(x.category)+'</td><td><b>'+money(x.fare_paise)+'</b></td><td><b>'+esc(x.ride_otp||'—')+'</b></td><td>'+(x.driver_name?'<b>'+esc(x.driver_name)+'</b><br><small class="muted">'+esc(x.driver_vehicle||'')+'</small>':'<span class="muted">Unassigned</span>')+'</td><td>'+gpsLink(x.driver_lat,x.driver_lng,x.driver_gps_at)+'</td><td><span class="pill">'+esc(x.status)+'</span></td><td>'+(x.rating_stars?('★'.repeat(x.rating_stars)+(x.rating_feedback?'<br><small class="muted">'+esc(x.rating_feedback)+'</small>':'')):'—')+'</td></tr>'));
+  $('driverCountHint').textContent=approvedDrv+' / '+drivers.length+' drivers approved';
+  renderAdminBookings();
+  $('driversTable').innerHTML=table(
+    ['Driver','Email','Licence & Vehicle','Trips / Earnings','Live GPS','Status','Actions'],
+    drivers.map(x=>'<tr>'+
+      '<td><b>'+esc(x.name)+'</b></td>'+
+      '<td>'+esc(x.email)+'</td>'+
+      '<td>'+esc(x.dl_number)+'<br><small class="muted">'+esc(x.vehicle_reg)+'</small></td>'+
+      '<td><b>'+esc(x.completed_trips||0)+'</b> / '+esc(x.total_trips||0)+' trips<br><small class="muted">'+money(x.total_earnings_paise)+'</small></td>'+
+      '<td>'+gpsLink(x.last_lat,x.last_lng,x.last_gps_at)+'</td>'+
+      '<td><span class="pill">'+esc(x.status)+'</span></td>'+
+      '<td><div class="actions">'+(x.status==='pending'?'<button data-driver="'+esc(x.id)+'" data-action="approve">Approve</button><button class="danger" data-driver="'+esc(x.id)+'" data-action="reject">Reject</button>':x.status==='approved'?'<button class="danger" data-driver="'+esc(x.id)+'" data-action="suspend">Suspend</button>':'<button data-driver="'+esc(x.id)+'" data-action="approve">Approve</button>')+'</div></td>'+
+    '</tr>')
+  );
+  $('customersTable').innerHTML=table(
+    ['Customer Name','Email','Joined','Total Rides','Completed','Total Spent'],
+    customers.map(c=>'<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.email)+'</td><td>'+esc(fmtDate(c.created_at))+'</td><td>'+esc(c.total_rides||0)+'</td><td>'+esc(c.completed_rides||0)+'</td><td><b>'+money(c.total_spent_paise)+'</b></td></tr>')
+  );
   $('faresTable').innerHTML=table(['Category','Base ₹','Per km ₹','Per min ₹','Fee ₹','Discount %','Save'],fares.rules.map(x=>'<tr data-fare="'+esc(x.category)+'"><td>'+esc(x.category)+'</td>'+[['base',x.base],['per_km',x.per_km],['per_min',x.per_min],['fee',x.fee],['discount_pct',x.discount_pct]].map(y=>'<td><input style="min-width:75px;padding:7px" type="number" step="0.01" data-field="'+y[0]+'" value="'+y[1]+'"></td>').join('')+'<td><button data-savefare="'+esc(x.category)+'">Save</button></td></tr>'));
+  $('auditTable').innerHTML=table(['Time','Action','Target'],audits.slice(0,30).map(a=>'<tr><td>'+esc(fmtDate(a.at))+'</td><td><b>'+esc(a.action)+'</b></td><td><code>'+esc(a.target||'—')+'</code></td></tr>'));
   document.querySelectorAll('[data-driver]').forEach(x=>x.onclick=async()=>{try{await api('POST','/admin/drivers/'+x.dataset.driver+'/'+x.dataset.action,{});await loadAdmin()}catch(e){alert(e.message)}});
   document.querySelectorAll('[data-savefare]').forEach(x=>x.onclick=async()=>{try{let tr=x.closest('tr'),body={active:true};tr.querySelectorAll('[data-field]').forEach(i=>body[i.dataset.field]=Number(i.value));await api('PUT','/admin/fares/'+x.dataset.savefare,body);alert('Fare rule saved');await loadAdmin()}catch(e){alert(e.message)}});
 }
