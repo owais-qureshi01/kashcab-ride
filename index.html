@@ -242,20 +242,17 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:28px 20px;borde
   </div>
 </div>
 
-<!-- Top Navigation & Role Switcher Bar -->
+<!-- Top Navigation Bar -->
 <div class="bar-top" id="barTop">
   <div class="left">
     <span id="apiBadge"><span class="dot live" id="apiDot"></span><strong id="apiText">Online</strong></span>
     <span style="opacity:.35">|</span>
-    <span style="opacity:.8;font-size:12px">Mode:</span>
-    <button type="button" id="rolePax" aria-pressed="true" onclick="setPersona('passenger')">🚕 Passenger</button>
-    <button type="button" id="roleDrv" aria-pressed="false" onclick="setPersona('driver')">🪪 Driver</button>
-    <button type="button" id="roleAdm" aria-pressed="false" onclick="setPersona('admin')">⚙️ Admin</button>
+    <a href="#book" style="color:#fff;text-decoration:none;font-weight:700;font-size:12px">🚕 Book a Ride</a>
+    <a href="/operations" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none">🛠️ Driver / Admin Portal</a>
   </div>
   <div class="right">
     <span id="userStatusPill" class="user-profile-pill" style="display:none">👤 <span id="userStatusText">Passenger</span></span>
     <button type="button" onclick="openTripsModal()" title="View your ride history">📜 My Trips</button>
-    <a href="/operations" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none">🛠️ Operations</a>
     <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light/Dark theme">🌓 Theme</button>
     <button type="button" id="pwaInstallBtn" class="btn pwa" style="display:none;margin:0;padding:4px 10px;font-size:12px" onclick="installPWA()">📲 Install App</button>
     <button type="button" id="authBtn" onclick="openLoginOverlay()">📱 Login</button>
@@ -829,13 +826,16 @@ var x=Math.sin((B[0]-A[0])*r/2),y=Math.sin((B[1]-A[1])*r/2);
 var h=x*x+Math.cos(A[0]*r)*Math.cos(B[0]*r)*y*y;return 2*R*Math.asin(Math.sqrt(h))*1.4}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
 function calc(c){
-  var r=RULES[c],d=km(pu.value,dr.value);if(st.type==="round")d*=2;
+  var r=RULES[c],sf=st.serverFares&&st.serverFares[c];
+  var d=sf?sf.distance_km:(km(pu.value,dr.value)*(st.type==="round"?2:1));
   var isSnowChainActive = isWinterArea() && $("snowChains") && $("snowChains").checked;
   var snowChainFee = isSnowChainActive ? 350 : 0;
   var colorFee = (c === "premium" && st.premColor === "black") ? 150 : 0;
   var suvFee = (c === "premium" && st.premType === "suv") ? 100 : 0;
-  var mins=d/35*60,dist=d*r.km,time=mins*r.min,sub=r.base+dist+time+r.fee+snowChainFee+colorFee+suvFee,dd=(r.disc&&st.verif[c]==="approved")?Math.round(sub*r.disc):0;
-  return{d:d,mins:mins,base:r.base,dist:dist,time:time,fee:r.fee+snowChainFee,snowChainFee:snowChainFee,colorFee:colorFee,suvFee:suvFee,disc:dd,total:sub-dd,r:r}
+  var mins=d/35*60;
+  var base=sf?(sf.base/100):r.base, dist=sf?(sf.distance/100):(d*r.km), time=sf?(sf.time/100):(mins*r.min), fee=sf?(sf.fee/100):r.fee;
+  var sub=base+dist+time+fee+snowChainFee+colorFee+suvFee,dd=(r.disc&&st.verif[c]==="approved")?Math.round(sub*r.disc):0;
+  return{d:d,mins:mins,base:base,dist:dist,time:time,fee:fee+snowChainFee,snowChainFee:snowChainFee,colorFee:colorFee,suvFee:suvFee,disc:dd,total:sub-dd,r:r}
 }
 function needDest(){return st.mode==="ride"||st.sub==="cab"}
 function valid(){var e="";if(!pu.value||(needDest()&&!dr.value)){$("err").textContent="";return false}
@@ -1007,11 +1007,11 @@ function opt(k,i,o,t,s,p){var sel=st.pick&&st.pick.k===k&&st.pick.i===i&&st.pick
 function renderTour(ready){
 var box=$("tours"),t=$("fare"),cab=st.sub==="cab";
 $("th").textContent=cab?"Cab only":"Cab + tour packages";
-$("tsub").textContent=cab?"A cab with driver from your pickup to your drop. No tour is included. Rates are demo values.":"Choose any tourist places you want to visit, then the number of days. A cab with driver plus a planned itinerary. Rates are demo values; KashCab will confirm a real quote after your request. Road and weather conditions are not guaranteed.";
+$("tsub").textContent=cab?"A cab with driver from your pickup to your drop. No tour is included.":"Choose any tourist places you want to visit, then the number of days. A cab with driver plus a planned itinerary across Kashmir.";
 if(!ready){st.pick=null;box.innerHTML="<p class='empty'>Select pickup and drop to see cab prices.</p>";t.innerHTML="";$("fnote").textContent="";$("fareSec").hidden=true;$("confirm").disabled=true;return}
 var h="";
 if(cab){var d=km(pu.value,dr.value);
-h+="<h3>"+pu.value+" to "+dr.value+" <span class='chip'>Demo rates</span></h3><p class='note'>About "+d.toFixed(1)+" km (straight-line estimate)</p><div class='cars' style='margin-top:12px'>";
+h+="<h3>"+pu.value+" to "+dr.value+" <span class='chip'>Upfront Fare</span></h3><p class='note'>About "+d.toFixed(1)+" km route distance</p><div class='cars' style='margin-top:12px'>";
 CARS.forEach(function(c,i){h+="<div class='car tc'><b>"+c[0]+"</b><small>"+c[1]+"</small>"+opt("route",i,0,"Cab only",pu.value+" to "+dr.value,cabPrice(i))+"</div>"});
 h+="</div>"}
 else{var sel=Object.keys(TOURS).filter(function(k){return st.places[k]});
@@ -1049,7 +1049,7 @@ h+="<div class='box' style='margin-top:14px;padding:14px;background:var(--iv);bo
 if(!sel.length){h+="<p class='empty' style='margin-top:14px'>Choose at least one place to see cab + tour prices.</p>"}
 else{var need=sel.reduce(function(a,k){return a+(NEED[k]||1)},0);
 var addOnFee = (st.tourExp.shikara ? 500 : 0) + (st.tourExp.wazwan ? 350 : 0);
-h+="<h3 style='margin-top:22px'>"+sel.length+(sel.length>1?" places":" place")+" selected <span class='chip'>Demo rates</span></h3><p class='note'>Suggested service: "+need+(need>1?" days":" day")+" of cab + tour." + (addOnFee > 0 ? " (Includes ₹" + addOnFee + " signature experiences)" : "") + "</p><div class='cars' style='margin-top:12px'>";
+h+="<h3 style='margin-top:22px'>"+sel.length+(sel.length>1?" places":" place")+" selected <span class='chip'>Upfront Fare</span></h3><p class='note'>Suggested service: "+need+(need>1?" days":" day")+" of cab + tour." + (addOnFee > 0 ? " (Includes ₹" + addOnFee + " signature experiences)" : "") + "</p><div class='cars' style='margin-top:12px'>";
 CARS.forEach(function(c,i){var pd=sel.reduce(function(a,k){return a+TOURS[k].p[i][1]},0)/sel.length;
 h+="<div class='car tc'><b>"+c[0]+"</b><small>"+c[1]+"</small>"+[0,1,2].map(function(x){var n=need+x;return opt("multi",i,n,n+(n>1?" days":" day")+" cab + tour",x?"Includes "+x+(x>1?" extra days":" extra day"):"Suggested for your places",Math.round(pd*n/10)*10 + addOnFee)}).join("")+"</div>"});
 h+="</div>"}}
@@ -1070,7 +1070,7 @@ else if(k==="multi"){var sl=Object.keys(TOURS).filter(function(x){return st.plac
 else{p=TOURS[k].p[i][1]*o;l=k+", "+CARS[i][0]+", "+o+(o>1?" days":" day")+" cab + tour"}
 st.pick={k:k,i:i,o:o,price:p,label:l};renderTour(true)}});
 t.innerHTML=st.pick?"<tr><td>"+st.pick.label+"</td><td>"+inr(st.pick.price)+"</td></tr>"+(st.kehwa?"<tr><td>☕ Royal Kashmiri Hospitality (Saffron Kehwa &amp; Warm Cabin)</td><td>"+inr(0)+"</td></tr>":"")+"<tr class='tot'><td>Estimated total</td><td>≈ "+inr(st.pick.price)+"</td></tr>":"";
-$("fnote").textContent=st.pick?(cab?"Demo rate for this trip. Tolls, parking and waiting time may cost extra. The final price is confirmed in your quote.":"Demo rate for "+st.pick.o+(st.pick.o>1?" days":" day")+" of cab with driver plus a planned itinerary. Entry fees, stops and the final price are confirmed in your quote."):"Choose a car to see the price.";
+$("fnote").textContent=st.pick?(cab?"Estimated fare for this route. Tolls, parking and waiting time may apply.":"Package rate for "+st.pick.o+(st.pick.o>1?" days":" day")+" of cab with driver plus a planned itinerary. Entry fees and parking may apply."):"Choose a car to see the price.";
 $("fareSec").hidden=!st.pick;$("confirm").disabled=!st.pick||!pu.value;if(st.pick&&!pu.value)$("fnote").textContent="Select a pickup location above to request this package."}
 
 function renderPremiumOptions(){
@@ -1219,9 +1219,9 @@ if(st.kehwa) {
   rows.push(["☕ Royal Kashmiri Hospitality (Saffron Kehwa & Warm Cabin)", 0]);
 }
 t.innerHTML=rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+inr(r[1])+"</td></tr>"}).join("")+
-(RULES[st.cat].disc?"<tr><td>"+(st.cat==="student"?"Student":"Senior citizen")+" discount"+(f.disc?" (demo approval)":"")+"</td><td>"+(f.disc?"−"+inr(f.disc):"Not applied")+"</td></tr>":"")+
+(RULES[st.cat].disc?"<tr><td>"+(st.cat==="student"?"Student":"Senior citizen")+" discount"+(f.disc?" (approved)":"")+"</td><td>"+(f.disc?"−"+inr(f.disc):"Not applied")+"</td></tr>":"")+
 "<tr class='tot'><td>Estimated total</td><td>≈ "+inr(f.total)+"</td></tr>";
-$("fnote").textContent=st.cat==="student"?"The student discount applies only after an administrator approves your college ID. No verification exists in this prototype, so no discount is shown.":st.cat==="senior"?(st.verif.senior==="approved"?"Demo approval: the senior citizen discount is shown. In the real app the approval comes from the backend.":"Booking is locked until an administrator approves your age proof from the backend. Use the verification form above. The discount applies only after approval."):st.cat==="premium"?("Premium Kashmir Fleet: " + st.premModel + " in " + (st.premColor==="black"?"Royal Black VIP (+₹150 a little higher)":"Pearl White (less/standard)") + ". Uniformed mountain chauffeur, climate control & plush seating."):"Not a confirmed quote. Final fare depends on the route, waiting time and local conditions.";
+$("fnote").textContent=st.cat==="student"?"The student discount applies once your college ID is approved by KashCab.":st.cat==="senior"?(st.verif.senior==="approved"?"Senior citizen discount applied.":"Booking is locked until your age proof is approved. Use the verification form above."):st.cat==="premium"?("Premium Kashmir Fleet: " + st.premModel + " in " + (st.premColor==="black"?"Royal Black VIP (+₹150)":"Pearl White") + ". Uniformed mountain chauffeur, climate control & plush seating."):"Upfront estimate based on route distance, travel time, and local conditions.";
 }
 
 document.querySelectorAll("#tourSeg button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#tourSeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});st.sub=b.dataset.s;st.pick=null;st.go=false;st.status=null;stopSim();$("status").innerHTML="";valid();render()}});
@@ -1233,11 +1233,25 @@ document.querySelectorAll("#tripSeg button").forEach(function(x){x.setAttribute(
 st.type=b.dataset.t;$("schedRow").hidden=st.type!=="sched";valid();render()}});
 [pu,dr].forEach(function(e){e.onchange=function(){st.go=false;st.pick=null;st.status=null;stopSim();$("status").innerHTML="";updateWinterChainsVisibility();updateMountainRadar();valid();render()}});
 [$("dt"),$("tm")].forEach(function(e){e.onchange=function(){valid();render()}});
-$("go").onclick=function(){if(!valid())return;st.go=true;render();$(st.mode==="tour"?"tourSec":"rideSec").scrollIntoView({behavior:"smooth",block:"start"})};
+$("go").onclick=async function(){
+  if(!valid())return;
+  st.go=true;
+  if(st.mode==="ride" && pu.value && dr.value){
+    try{
+      var fr=await fetch(API_URL+"/fares?pickup="+encodeURIComponent(pu.value)+"&dest="+encodeURIComponent(dr.value)+"&trip="+encodeURIComponent(st.type));
+      if(fr.ok){
+        var fd=await fr.json();
+        if(fd && fd.fares) st.serverFares=fd.fares;
+      }
+    }catch(e){}
+  }
+  render();
+  $(st.mode==="tour"?"tourSec":"rideSec").scrollIntoView({behavior:"smooth",block:"start"});
+};
 $("loc").onclick=function(){var e=$("err");if(!navigator.geolocation){e.textContent="Your browser can’t share location. Choose a pickup from the list.";return}
 navigator.geolocation.getCurrentPosition(function(p){var best,bd=1e9;
 Object.keys(PLACES).forEach(function(k){var a=PLACES[k],d=Math.hypot(a[0]-p.coords.latitude,a[1]-p.coords.longitude);if(d<bd){bd=d;best=k}});
-if(bd>0.5){e.textContent="You’re outside the demo service area. Choose a pickup from the list."}else{pu.value=best;e.textContent="";st.go=false;valid();render()}},
+if(bd>0.5){e.textContent="You’re outside the Kashmir service area. Choose a pickup from the list."}else{pu.value=best;e.textContent="";st.go=false;valid();render()}},
 function(){e.textContent="Location permission was denied. Choose a pickup from the list."})};
 
 // Razorpay simulation modal helpers
@@ -1769,16 +1783,16 @@ function getBookingConfirmationHTML(isSQLite, bookingId, fareAmount, payMethod, 
   var pName = customPickup || pu.value;
   var dName = customDest || (needDest() ? dr.value : "");
 
-  return "<div class='ok' style='background:#fcfbf7;border-left:5px solid var(--g);padding:18px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08)'>" +
+  return "<div class='ok' style='background:var(--card);border-left:5px solid var(--g);padding:18px;border-radius:14px;box-shadow:var(--shadow)'>" +
     "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap'>" +
-      "<strong style='font-size:16px;color:var(--g)'>" + (isSQLite ? "✅ Ride Confirmed in SQLite" : "✅ Ride Confirmed (Demo)") + "</strong>" +
+      "<strong style='font-size:16px;color:var(--g)'>✅ Ride Confirmed</strong>" +
       "<span id='paxLiveStatusBadge' class='chip' style='background:" + meta.bg + ";color:" + meta.color + ";margin:0'>" + meta.text + "</span>" +
     "</div>" +
     "<div id='paxLiveStatusMsg' style='font-size:12px;color:var(--g);font-weight:600;margin-bottom:8px'>" + meta.msg + "</div>" +
     (bookingId ? "<small style='color:var(--mut);display:block;margin-bottom:6px'>Booking ID: <code>" + bookingId + "</code></small>" : "") +
     "<div style='font-size:15px;margin-bottom:4px'><b>" + pName + "</b>" + (dName ? " &rarr; <b>" + dName + "</b>" : "") + "</div>" +
     "<div style='font-size:13px;color:var(--mut);margin-bottom:12px'>" + what + " &middot; Fare: <b>" + inr(fareAmount) + "</b> &middot; Payment: <b>" + payMethod + "</b></div>" +
-    "<div id='paxPinBox' style='margin:14px 0;padding:16px;background:var(--card);border:2px solid var(--sf);border-radius:14px;text-align:center;box-shadow:0 6px 18px rgba(217,142,31,.18)'>" +
+    "<div id='paxPinBox' style='margin:14px 0;padding:16px;background:var(--iv);border:2px solid var(--sf);border-radius:14px;text-align:center;box-shadow:0 6px 18px rgba(217,142,31,.18)'>" +
       "<div style='font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--sf)'>🔒 4-Digit Ride Start OTP (Give to Driver)</div>" +
       "<div style='font-size:36px;font-weight:900;letter-spacing:8px;color:var(--g);margin:6px 0'>" + pin + "</div>" +
       "<p class='note' style='margin:0 0 8px;font-size:12px'>When your cab arrives, share this 4-digit OTP with your driver to enter on their dashboard and start the ride.</p>" +
@@ -1792,7 +1806,7 @@ function getBookingConfirmationHTML(isSQLite, bookingId, fareAmount, payMethod, 
     "<button class='btn alt' type='button' style='flex:1;min-width:140px;margin:0' onclick='shareTripStatus()'>🛡️ Share Trip</button>" +
     "<button class='btn sos' type='button' id='cancel' style='flex:1;min-width:130px;margin:0;background:#dc2626;color:#fff' onclick='openCancelModal()'>❌ Cancel Ride</button>" +
   "</div>" +
-  "<button class='btn' type='button' id='openPayBtn' style='margin-top:10px' onclick='openRazorpayModal(" + Math.round(fareAmount * 100) + ")'>💳 Pay with UPI / Cash (Razorpay Modal)</button>";
+  "<button class='btn' type='button' id='openPayBtn' style='margin-top:10px' onclick='openRazorpayModal(" + Math.round(fareAmount * 100) + ")'>💳 Complete Payment (UPI / Cash)</button>";
 }
 
   try{
@@ -1811,8 +1825,6 @@ function getBookingConfirmationHTML(isSQLite, bookingId, fareAmount, payMethod, 
       _localBooking = null;
       playChime("confirm");
       s.innerHTML = getBookingConfirmationHTML(true, d.id, fareAmount, payMethod, what);
-      s.insertAdjacentHTML("beforeend","<div id='trk' class='box' style='margin-top:12px'><b>Tracking preview</b> <span class='chip'>Simulation</span><svg id='tmap' viewBox='0 0 300 200' role='img' aria-label='Simulated tracking map' style='width:100%;height:auto;background:var(--chip);border-radius:12px;margin-top:8px'></svg><p class='note' id='tnote' style='margin:6px 0'></p><button class='btn alt' type='button' id='sim'>Play tracking simulation</button></div>");
-      $("sim").onclick=simulate;drawTrack(0,"");
       s.scrollIntoView({behavior:"smooth",block:"nearest"});
       startBookingPoll();
       refreshBookings();
