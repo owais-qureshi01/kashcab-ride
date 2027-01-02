@@ -274,6 +274,17 @@ export function createApp(cfg = {}) {
     LEFT JOIN driver_locations dl ON dl.driver_id = u.id
     GROUP BY u.id
   `).all()]);
+  R("POST", "/admin/drivers", "admin", ({ body, user }) => {
+    const email = text(body.email, 5, 120, "email").toLowerCase(); must(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 400, "email is invalid");
+    const name = text(body.name, 2, 80, "name"), pw = body.password; must(typeof pw === "string" && pw.length >= 8 && pw.length <= 100, 400, "password must be 8-100 characters");
+    const dl = text(body.dl_number, 5, 24, "dl_number"), veh = text(body.vehicle_reg, 4, 16, "vehicle_reg");
+    const st = body.status === "pending" ? "pending" : "approved";
+    must(!db.prepare("SELECT 1 FROM users WHERE email=?").get(email), 409, "Email already registered");
+    const id = addUser(email, name, "driver", pw);
+    db.prepare("INSERT INTO drivers(user_id,status,dl_number,vehicle_reg) VALUES(?,?,?,?)").run(id, st, dl, veh);
+    audit(user, "driver_create", `${email} (${st})`);
+    return [201, { id, name, email, status: st, dl_number: dl, vehicle_reg: veh }];
+  });
   R("POST", "/admin/drivers/:id/:action", "admin", ({ params, user }) => {
     const to = { approve: "approved", reject: "rejected", suspend: "suspended" }[params.action]; must(to, 400, "Unknown action");
     const r = db.prepare("UPDATE drivers SET status=? WHERE user_id=?").run(to, params.id); must(r.changes === 1, 404, "Driver not found");
